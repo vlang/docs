@@ -965,7 +965,8 @@ which is handy when developing new functionality, to keep your invariants in che
 Failure reports keep type names and string literals as written in the assertion.</p>
 <blockquote class="tip">
 <p>[!NOTE]
-All <code>assert</code> statements are <em>removed</em>, when you compile your program with the <code>-prod</code> flag.</p>
+All <code>assert</code> statements are <em>removed</em>, when you compile your program with the <code>-prod</code> flag,
+except for those in <code>_test.v</code> files: <code>v -prod test</code> checks them too.</p>
 </blockquote>
 <h2 id="asserts-with-an-extra-message">Asserts with an extra message <a href="testing.html#asserts-with-an-extra-message" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>This form of the <code>assert</code> statement, will print the extra message when it fails. Note that
@@ -1126,9 +1127,9 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-01T04:01:40.000Z">Last updated:
-                                        2026-12-01 04:01:40, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/b55505a9d4026b3f0486382478a931b4232e9499">b55505a</a></time>
+                                    <time datetime="2026-12-02T03:45:17.000Z">Last updated:
+                                        2026-12-02 03:45:17, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/26dcf9e474007a845354d4c428431639796864dd">26dcf9e</a></time>
                                 </div>
                             </div>
 
