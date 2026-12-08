@@ -1055,6 +1055,10 @@ println('This program, was compiled at ${time.unix(@BUILD_TIMESTAMP.i64()).forma
 </div>
 <h2 id="compile-time-reflection">Compile time reflection <a href="conditional-compilation.html#compile-time-reflection" class="header-anchor" aria-hidden="true">#</a></h2>
 <p><code>$</code> is used as a prefix for compile time (also referred to as 'comptime') operations.</p>
+<p>The experimental <code>-meta</code> flag also enables <code>$comptime(expression)</code>, which executes ordinary V
+functions during compilation and embeds their results. The interpreter lives in a separate <code>vmeta</code>
+binary, built on demand. See <a href="https://github.com/vlang/v/blob/master/doc/meta.md">Compile-time execution</a> for examples, supported values,
+evaluation limits, and the distinction from the reflection operations below.</p>
 <p>Having built-in JSON support is nice, but V also allows you to create efficient
 serializers for any data format. V has compile time <code>if</code> and <code>for</code> constructs:</p>
 <h3 id="type-metadata"><h4 id="comptime-type-metadata">Type metadata</h4> <a href="#type-metadata" class="header-anchor" aria-hidden="true">#</a></h3>
@@ -1691,7 +1695,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9014"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9016"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1706,9 +1710,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-08T04:36:31.000Z">Last updated:
-                                        2026-12-08 04:36:31, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/be3bd7ad54a1f84e6585804bf8a3cdaf41202735">be3bd7a</a></time>
+                                    <time datetime="2026-12-08T07:35:59.000Z">Last updated:
+                                        2026-12-08 07:35:59, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/60bd55371740baa7e5ec04cf7db069944aff8292">60bd553</a></time>
                                 </div>
                             </div>
 
