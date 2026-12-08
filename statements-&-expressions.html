@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -1442,7 +1448,8 @@ for i in 0 .. 5 {
 }
 </div>
 <p><code>low..high</code> means an <em>exclusive</em> range, which represents all values
-from <code>low</code> up to <em>but not including</em> <code>high</code>.</p>
+from <code>low</code> up to <em>but not including</em> <code>high</code>.
+The loop captures the initial value of <code>low</code> before evaluating <code>high</code>.</p>
 <blockquote class="tip">
 <p>[!NOTE]
 This exclusive range notation and zero-based indexing follow principles of
@@ -1713,7 +1720,7 @@ a nested loop, and those do not risk violating memory-safety.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2285"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2439"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1728,9 +1735,9 @@ a nested loop, and those do not risk violating memory-safety.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 

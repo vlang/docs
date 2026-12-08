@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -1215,6 +1221,14 @@ error.</p>
 module in the module search path. That is the same trust that <code>v install</code> already
 places in a module you chose to install, but it is worth knowing before running a
 name you did not install yourself.</p>
+<h2 id="call-tracing">Call tracing <a href="tools.html#call-tracing" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Use <code>v -trace-calls run file.v</code> to print function entries to standard error.
+<code>-trace-fns 'main.*'</code> restricts tracing to matching functions or modules.
+Mark a function or method with <code>@[no_trace]</code> to omit its entry even when explicitly selected.
+The attribute takes no arguments and does not change tracing of its callees, profiling, or coverage.
+Low-level functions called by the tracing runtime must also exclude tracing to avoid recursion.
+The runtime suppresses recursive entries while formatting its own output on targets with native
+thread-local support, and preserves native errno across trace output, including write failures.</p>
 <h2 id="profiling">Profiling <a href="tools.html#profiling" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>V has good support for profiling your programs: <code>v -profile profile.txt run file.v</code>.
 That will produce a <code>profile.txt</code> file when the program exits, which you can then
@@ -1229,8 +1243,13 @@ called from them. Use the function names shown in profile output, such as
 <li><code>-profile-no-inline</code> omits functions marked <code>@[inline]</code> from the report.</li>
 <li><code>-d no_profile_startup</code> excludes calls made during module initialization.</li>
 </ul>
-<p>Use the selection options together with <code>-profile</code>. The generated profile file
-has lines with 5 columns:</p>
+<p>Use the selection options together with <code>-profile</code>.</p>
+<p>Mark a function or method with <code>@[no_profile]</code> to omit its profiling instrumentation.
+This also applies when <code>-profile-fns</code> names the function explicitly. Its callees retain their
+normal profiling behavior: the attribute is not transitive. Low-level clock helpers used by the
+profiler must all carry this attribute to avoid recursively reading the profiling clock.
+The attribute takes no arguments and has no effect when profiling is disabled.</p>
+<p>The generated profile file has lines with 5 columns:</p>
 <ol>
 <li>How many times a function was called.</li>
 <li>How much time in total a function took (in ms).</li>
@@ -1290,7 +1309,7 @@ code; use a matched benchmark to verify performance changes.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7678"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7900"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1305,9 +1324,9 @@ code; use a matched benchmark to verify performance changes.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 
@@ -1359,6 +1378,9 @@ code; use a matched benchmark to verify performance changes.</li>
                                     </li>
                                     <li class="active">
                                         <a href="#v-tool">v tool</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#call-tracing">Call tracing</a>
                                     </li>
                                     <li class="active">
                                         <a href="#profiling">Profiling</a>

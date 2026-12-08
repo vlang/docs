@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -1318,6 +1324,9 @@ and <a href="concurrency.html#channel-select">Channel Select</a> above).</p>
 Such variables should be created as <code>shared</code> and passed to the thread as such, too.
 The underlying <code>struct</code> contains a hidden <em>mutex</em> that allows locking concurrent access
 using <code>rlock</code> for read-only and <code>lock</code> for read/write access.</p>
+<p>With Boehm GC and without <code>-prealloc</code>, shared storage and its referenced data remain reachable
+through shared aliases and running threads. Once no references remain, the storage is eligible
+for collection.</p>
 <p>Note: Shared variables must be structs, arrays or maps.</p>
 <h3 id="example-of-shared-objects">Example of Shared Objects <a href="concurrency.html#example-of-shared-objects" class="header-anchor" aria-hidden="true">#</a></h3>
 <div class="language-v">struct Counter {
@@ -1396,6 +1405,38 @@ rlock m {
     }
 }
 </div>
+<h2 id="structured-concurrency-with-taskgroup">Structured Concurrency with TaskGroup <a href="concurrency.html#structured-concurrency-with-taskgroup" class="header-anchor" aria-hidden="true">#</a></h2>
+<p><code>sync.with_task_group</code> runs a callback that spawns concurrent tasks and joins
+every task before returning. Results follow submission order, regardless of
+completion order. Returning early from the callback still joins its tasks:</p>
+<div class="language-v">import sync
+
+fn main() {
+    results := sync.with_task_group[int](fn (mut group sync.TaskGroup[int]) ! {
+        for i in 0 .. 4 {
+            id := i
+            group.spawn(fn [id] () !int {
+                return id * 10
+            })!
+        }
+    })!
+    println(results) // [0, 10, 20, 30]
+}
+</div>
+<p>If the callback returns an error, the helper cancels the group, waits for
+every task to finish, and returns the callback error. That error takes
+precedence over child errors. Otherwise the first child error cancels the
+group and is returned after all tasks finish. The helper owns joining;
+calling <code>group.wait()</code> from its callback or tasks returns an error.</p>
+<p>Tasks observe cancellation through the group's <code>TaskContext</code>
+(<code>ctx := group.context()</code>, then <code>ctx.check_cancelled()!</code>). Cancellation is
+cooperative: tasks must finish or check their context for the scope to
+return. A scope does not interrupt a task that ignores cancellation.</p>
+<p>For manual lifetime management, <code>sync.new_task_group[T]()</code> creates a group
+whose owner must call <code>wait()</code> on every normal or error return path after
+spawning tasks. Dropping a group or calling <code>cancel()</code> alone does not join
+its tasks. A manual group is single-use: spawning after <code>wait</code> has started
+and waiting twice both return errors.</p>
 <h2 id="difference-between-channels-and-shared-objects">Difference Between Channels and Shared Objects <a href="concurrency.html#difference-between-channels-and-shared-objects" class="header-anchor" aria-hidden="true">#</a></h2>
 <p><strong>Purpose</strong>:</p>
 <ul>
@@ -1507,7 +1548,7 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6102"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6263"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1522,9 +1563,9 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 
@@ -1561,6 +1602,9 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                                     </li>
                                     <li class="active">
                                         <a href="#shared-objects">Shared Objects</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#structured-concurrency-with-taskgroup">Structured Concurrency with TaskGroup</a>
                                     </li>
                                     <li class="active">
                                         <a href="#difference-between-channels-and-shared-objects">Difference Between Channels and Shared Objects</a>

@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -968,6 +974,18 @@ Failure reports keep type names and string literals as written in the assertion.
 All <code>assert</code> statements are <em>removed</em>, when you compile your program with the <code>-prod</code> flag,
 except for those in <code>_test.v</code> files: <code>v -prod test</code> checks them too.</p>
 </blockquote>
+<p>Since <code>-prod</code> removes an assert together with its condition, a condition that changes state
+does not change it in that build. The compiler prints a notice for an assert that contains a
+channel receive, an assignment, an increment or a <code>wait()</code> call; when compiling with <code>-prod</code>,
+it also prints one for a call that modifies its receiver or takes a <code>mut</code> argument. Do the work
+in a statement of its own and assert on the result:</p>
+<div class="language-v">ch := chan int{cap: 1}
+ch &lt;- 1
+value := &lt;-ch // not `assert &lt;-ch == 1`
+assert value == 1
+</div>
+<p>The operand of <code>typeof</code> and <code>sizeof</code> is only read for its type and is never evaluated, so
+<code>assert typeof(&lt;-ch).name == 'int'</code> receives nothing in any build, and gets no notice.</p>
 <h2 id="asserts-with-an-extra-message">Asserts with an extra message <a href="testing.html#asserts-with-an-extra-message" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>This form of the <code>assert</code> statement, will print the extra message when it fails. Note that
 you can use any string expression there - string literals, functions returning a string,
@@ -1112,7 +1130,7 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6855"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7059"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1127,9 +1145,9 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 

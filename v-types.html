@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -1376,10 +1382,14 @@ f1 := 123e-2 // 1.23
 f2 := 456e+2 // 45600
 </div>
 <h3 id="checked-integer-arithmetic">Checked integer arithmetic <a href="v-types.html#checked-integer-arithmetic" class="header-anchor" aria-hidden="true">#</a></h3>
-<p>Integer arithmetic wraps on overflow, a shift by the bit width or more gives <code>0</code>,
+<p>At runtime, integer arithmetic wraps on overflow, a shift by the bit width or more gives <code>0</code>,
 and a cast to a smaller integer type keeps the low bits.
-String interpolation preserves that integer width before formatting a wrapped result.
-Two opt-in flags turn these into runtime panics:</p>
+String interpolation preserves that integer width before formatting a wrapped result.</p>
+<p>Known excessive literal counts for <code>&lt;&lt;</code> and <code>&gt;&gt;</code> are rejected at compile time. For a direct
+integer-literal left operand, these operators reject literal counts of 64 or more. Use a wider left
+operand, such as <code>u128(1) &lt;&lt; 100</code>, when a 128-bit shift is intended. These compile-time checks are
+separate from the runtime behavior of shifts whose counts are not known until the program runs.</p>
+<p>Two opt-in flags turn the runtime behaviors into panics:</p>
 <ul>
 <li><code>v -check-overflow</code> checks <code>+</code>, <code>-</code>, <code>*</code>, <code>++</code>, <code>--</code>, and <code>min / -1</code> and <code>min % -1</code>
 (with their compound forms like <code>-=</code>, <code>/=</code>). In code outside the standard library, it also
@@ -1396,6 +1406,13 @@ fn hash_step(h u32, b u8) u32 {
     return (h ^ u32(b)) * 16777619 // wraps on purpose
 }
 </div>
+<p>For <code>+</code>, <code>-</code> and <code>*</code> on signed integer constants, the compiler gives a notice at compile time
+where it is sure that <code>-check-overflow</code> would stop the operation at run time, like
+<code>x := max_i64 + 1</code> or <code>return i8(100) * 2</code>. Like that check it uses the left operand's type,
+so <code>1 + i8(127)</code> is not reported. It reports only an expression that its statement always
+evaluates (not an arm of <code>if</code> or <code>match</code>, a loop body, a call argument or a constant's
+initializer), outside generic functions and functions tagged <code>@[ignore_overflow]</code>, and it does
+not find every such overflow. The program builds as before.</p>
 <h2 id="arrays">Arrays <a href="v-types.html#arrays" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Returning a new array through helper calls preserves each helper's parameter scope.
 Chained array methods also use the concrete result type of a generic mapper, as in
@@ -1793,7 +1810,8 @@ users.sort_with_compare(custom_sort_fn)
 </div>
 <h3 id="array-slices">Array Slices <a href="v-types.html#array-slices" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>Iteration over an array slice keeps the array's element type: iterating <code>[]string</code> yields
-strings, including when the containing function is reached through generic calls.</p>
+strings, including when the containing function is reached through generic calls.
+The slice bounds in a <code>for ... in</code> loop are evaluated once, before the first iteration.</p>
 <p>A slice is a part of a parent array. Initially it refers to the elements
 between two indices separated by a <code>..</code> operator. The right-side index must
 be greater than or equal to the left side index.</p>
@@ -1902,6 +1920,9 @@ files := ['pippo.jpg', '01.bmp', '_v.txt', 'img_02.jpg', 'img_01.JPG']
 filtered := files.filter(it#[-4..].to_lower() == '.jpg').map(it.to_upper())
 // ['PIPPO.JPG', 'IMG_02.JPG', 'IMG_01.JPG']
 </div>
+<p>Each method in a chain receives the element type produced by the preceding
+method. For example, in <code>values.map(it.str()).filter(it != '')</code>, the filter
+receives strings even when <code>values</code> is a generic array.</p>
 <h2 id="fixed-size-arrays">Fixed size arrays <a href="v-types.html#fixed-size-arrays" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Mapping a fixed size array preserves its length and uses the mapping expression or function
 return type as its element type. Filtering still produces a dynamic array.</p>
@@ -2137,7 +2158,7 @@ foo['c'] = 99
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L708"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L843"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2152,9 +2173,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 

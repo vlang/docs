@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -963,11 +969,11 @@ Programs using runtime <code>v.reflection</code> reparse original declarations t
 source-file metadata while reusing eligible cached objects.
 Retries that reparse cached module sources preserve caller values for <code>V3_CACHE_FORCE_SOURCE</code>
 at compile time and when running the program.</p>
-<p>The experimental unchanged-build receipt cache is disabled by default. Set
-<code>V3_ENABLE_UNCHANGED_BUILD_CACHE=1</code> to opt in; <code>-nocache</code> and
-<code>V3_DISABLE_UNCHANGED_BUILD_CACHE=1</code> disable it. Its early executable restore does
-not yet track all compile-time environment, module-search, or native linker inputs.
-Keep it disabled when those inputs can change between builds.
+<p>Set <code>V3_ENABLE_UNCHANGED_BUILD_CACHE=1</code> to enable the experimental build receipt.
+An eligible build with an explicit output can restore an executable when its recorded
+inputs are unchanged. The C compiler must report a single translation unit without headers;
+builds with headers or incomplete native input evidence use the normal build path.
+<code>-nocache</code> and <code>V3_DISABLE_UNCHANGED_BUILD_CACHE=1</code> disable the receipt.
 Parallel monomorphization also remains opt-in through <code>V3_PARALLEL_MONOMORPHIZE=1</code>
 while nested generic-interface dispatch is being validated.</p>
 <p><code>oldv --command</code> runs a shell command in the checked-out repository, using <code>sh -c</code>
@@ -979,7 +985,7 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L130"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L265"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -994,9 +1000,9 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 

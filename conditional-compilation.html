@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -1421,9 +1427,9 @@ compile time call. Paths can be absolute or relative to the source file.</p>
 <code>@VMODROOT</code>, <code>@DIR</code>, <code>$d</code> and <code>$env</code>.</p>
 <div class="language-v">logo := $embed_file('@VEXEROOT/examples/assets/logo.png')
 </div>
-<p>The whole content of the file is embedded only in <code>-prod</code> builds (and in portable
-<code>-os cross</code> C output). A normal development build stores just the file's path and
-the file is loaded from that path <em>the first time</em> your program calls
+<p>The whole content of the file is embedded in <code>-prod</code> and <code>-freestanding</code> builds
+and in portable <code>-os cross</code> C output. A normal hosted development build stores just the
+file's path and the file is loaded from that path <em>the first time</em> your program calls
 <code>embedded_file.data()</code> at runtime. This keeps rebuilds cheap and lets you change
 the file in an external editor without recompiling your program.
 <code>embedded_file.len</code> is the size of the file when the program was compiled, until
@@ -1434,8 +1440,9 @@ on another computer, or after cross compiling for another OS. Use <code>-prod</c
 anything you distribute.</p>
 <p>Embedding a file inside your executable, will increase its size, but
 it will make it more self contained and thus easier to distribute.
-When that happens (with <code>-prod</code>), <code>embedded_file.data()</code> will cause <em>no IO</em>,
-and it will always return the same data.</p>
+When that happens (with <code>-prod</code> or <code>-freestanding</code>), <code>embedded_file.data()</code> will cause <em>no IO</em>,
+and it will always return the same data.
+If a build requires embedding the bytes, a missing or unreadable file is a compile-time error.</p>
 <p>With <code>-prod</code>, a large embedded file is stored through the assembler's <code>.incbin</code>
 directive: V writes the bytes to a file, assembles a small <code>.S</code> source that
 includes it, and links the resulting object next to the generated C, so the C
@@ -1684,7 +1691,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8770"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9014"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1699,9 +1706,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 

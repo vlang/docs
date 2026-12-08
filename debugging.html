@@ -500,6 +500,9 @@
                         <a class="nav-entry-link" href="concurrency.html#shared-objects"> Shared Objects</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="concurrency.html#structured-concurrency-with-taskgroup"> Structured Concurrency with TaskGroup</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="concurrency.html#difference-between-channels-and-shared-objects"> Difference Between Channels and Shared Objects</a>
                     </div>
                     <div class="nav-entry">
@@ -629,6 +632,9 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#profiling"> Profiling</a>
@@ -1053,6 +1059,8 @@ was passed. For AMD64, <code>-prod</code> enables SSA optimization, scalar regis
 allocation, and optimized C helpers. Very large AMD64 modules may skip the global SSA pass to
 bound compiler memory. The ARM64 backend retains its existing optimization behavior.
 ARM64 executable linking is silent by default; use <code>-stats</code> to display compiler stage timings.
+ARM64 floating-point comparisons with NaN return false for <code>==</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>,
+and true for <code>!=</code>.
 ARM64 builds reject native source files included with <code>#include</code>, <code>#insert</code>, <code>#preinclude</code>, or
 <code>#postinclude</code>, because its linker cannot link those sources yet. Use the C backend for them.
 ARM64 resolves a fixed set of platform C constants. Other C constants produce an error;
@@ -1088,8 +1096,14 @@ values is also unsupported. Array and string indices and slice bounds must use s
 Integer literals must fit in a single 64-bit limb; construct larger values with shifts and
 bitwise operations.
 Use the C backend for the full set of 128-bit operations.</p>
+<p>ARM64 variable shifts return zero for negative counts or counts at or above the operand width.</p>
 <p>Currently there is no debugging support for binaries created by the native backends.</p>
 <h2 id="javascript-backend">Javascript Backend <a href="debugging.html#javascript-backend" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>The V3 compatibility generator emits direct literal <code>println</code> and <code>JS.eval</code> statements in
+source order inside <code>main</code> or at script top level. It reports unsupported control flow
+before generating JavaScript. Constant and global initializers are limited to scalar and
+function literals. Calls in initializers and aggregate defaults produce a diagnostic.
+String literals in these calls use V escape sequences and must decode to valid UTF-8.</p>
 <p>To debug the generated Javascript output you can activate source maps:
 <code>v -b js -sourcemap hello.v -o hello.js</code></p>
 <p>For all supported options check the latest help:
@@ -1100,7 +1114,7 @@ Use the C backend for the full set of 128-bit operations.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10756"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11001"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1115,9 +1129,9 @@ Use the C backend for the full set of 128-bit operations.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-07T00:21:56.000Z">Last updated:
-                                        2026-12-07 00:21:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/e5e411e3c108aff5d92575dfe5f235c793432e7f">e5e411e</a></time>
+                                    <time datetime="2026-12-08T00:52:27.000Z">Last updated:
+                                        2026-12-08 00:52:27, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de05a774137c75386d2bac3ea7ada2a53b23bea6">de05a77</a></time>
                                 </div>
                             </div>
 
