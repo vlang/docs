@@ -1121,6 +1121,10 @@ println(f(|x| x + 4)) // prints 14
 </div>
 <p>Function values passed to generic methods are checked by their parameter and return types.
 Parameter names and whitespace do not affect function type compatibility.</p>
+<p>Arguments to callbacks in generic functions must match the specialized parameter types.
+For example, <code>array.pointers()</code> returns <code>[]voidptr</code>, including for an array of <code>T</code> values.
+Call it inside an <code>unsafe</code> block, convert an element to <code>&amp;T</code>, and dereference it before passing
+the value to a <code>fn (T) bool</code> callback. An <code>unsafe</code> block does not change a raw pointer's type.</p>
 <h2 id="closures">Closures <a href="functions-2.html#closures" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>An instance method can be used as an unbound function value through its type, such as
 <code>App.method</code>. Its first parameter is the receiver, including the receiver's <code>&amp;</code> or <code>mut</code>
@@ -1230,9 +1234,9 @@ The only guarantee is that 600 (from the body of <code>f</code>) will be printed
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-09T10:18:13.000Z">Last updated:
-                                        2026-12-09 10:18:13, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/17f9799a6f57d76e4f6ae833b6c6b9787ccea889">17f9799</a></time>
+                                    <time datetime="2026-12-09T15:13:23.000Z">Last updated:
+                                        2026-12-09 15:13:23, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/7f13c9717069a62c98a8575fd2fcd9a9572d12d3">7f13c97</a></time>
                                 </div>
                             </div>
 
