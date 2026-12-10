@@ -1114,9 +1114,8 @@ fn function() {
 // Calls to this function in enum expressions can be evaluated at compile time,
 // when all call arguments are compile-time constants. Integer parameters, casts, and
 // return values use their declared integer widths. Unsigned u64 shifts and division retain
-// their high bits. With -meta, calls in const initializers also run at compile time,
-// including ordinary control flow and composite results. Without -meta, const
-// initializers remain runtime calls.
+// their high bits. Calls in const initializers also run at compile time,
+// including ordinary control flow and composite results.
 @[comptime]
 fn make_mask(value u32, shift u32) u32 {
     return value &lt;&lt; shift
@@ -1253,9 +1252,9 @@ fn main() {
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-09T17:58:55.000Z">Last updated:
-                                        2026-12-09 17:58:55, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/fca6049f1e062f4e6324899232b86f85faf55c64">fca6049</a></time>
+                                    <time datetime="2026-12-10T15:13:59.000Z">Last updated:
+                                        2026-12-10 15:13:59, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de7c4f1f618bb305e3990a7c60cbdd4e81aed04f">de7c4f1</a></time>
                                 </div>
                             </div>
 

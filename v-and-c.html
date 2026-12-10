@@ -1510,6 +1510,10 @@ is <code>DLL_PROCESS_DETACH</code>.</p>
 <p>Files marked <code>@[translated]</code> retain C storage rules: global declarations and writes through
 pointers do not require additional flags or <code>unsafe</code> blocks. These rules apply only to those files.
 Pointer-returning calls can also receive field assignments.
+Bodyless function declarations in translated files name C functions, including libc functions
+such as <code>ceil</code> and <code>memcpy</code>. Calls and function values preserve those C names. Functions with
+V bodies still receive collision-avoiding names when needed. A bodyless declaration of a function
+that the same module defines with a V body is a forward declaration of that V function.
 Pointers to <code>char</code>, <code>i8</code>, and <code>u8</code> of the same pointer depth are interchangeable in translated
 assignments, returns, function arguments, and other typed values. Ordinary V files retain their
 pointer type checks; calls to C functions also accept these character pointers.</p>
@@ -1649,7 +1653,7 @@ with C interop. Other than those, using them could cause more issues than it sol
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11203"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11201"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1664,9 +1668,9 @@ with C interop. Other than those, using them could cause more issues than it sol
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-09T17:58:55.000Z">Last updated:
-                                        2026-12-09 17:58:55, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/fca6049f1e062f4e6324899232b86f85faf55c64">fca6049</a></time>
+                                    <time datetime="2026-12-10T15:13:59.000Z">Last updated:
+                                        2026-12-10 15:13:59, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/de7c4f1f618bb305e3990a7c60cbdd4e81aed04f">de7c4f1</a></time>
                                 </div>
                             </div>
 
