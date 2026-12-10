@@ -1195,6 +1195,8 @@ for more information.
 
 Scientific float interpolation (`e`, `E`, `g`, or `G`) uses at least two exponent digits,
 without additional leading zeroes, including when a precision is specified.
+It prints NaN as `nan`, or `-nan` when its sign bit is set, and infinities as `inf` and
+`-inf` (upper case for `E` and `G`), with every C library.
 
 ```v
 x := 123.4567
@@ -2691,6 +2693,27 @@ match os {
 A match statement is a shorter way to write a sequence of `if - else` statements.
 When a matching branch is found, the following statement block will be run.
 The else branch will be run when no other branches match.
+
+The subject of `match` is a full expression; parentheses may enclose only part of it.
+Separate `match` from a parenthesized subject with whitespace. An adjacent `match(...)`
+calls a function named `match`.
+
+```v
+fn match() int {
+	return 18
+}
+
+fn main() {
+	a := 1
+	b := 2
+	result := match (a << 4) | b {
+		18 { 'ok' }
+		else { 'else' }
+	}
+	assert result == 'ok'
+	assert match() == 18
+}
+```
 
 ```v
 number := 2
@@ -6682,6 +6705,25 @@ The `try_push/pop()` methods will return immediately with one of the results
 the reason why not.
 These methods also work in generic functions with a `chan T`. Their arguments must match the
 channel's element storage type, and `try_pop(mut value)` requires mutable destination storage.
+For a channel of pointers, the destination can be a mutable pointer variable. A successful
+`try_pop` replaces that pointer; it does not overwrite the object it previously pointed to.
+The destination stays unchanged when the result is `.not_ready` or `.closed`.
+
+```v
+struct Item {
+	x int
+}
+
+ch := chan &Item{cap: 1}
+sent := &Item{ x: 7 }
+ch <- sent
+// A nil pointer is valid destination storage: try_pop writes the pointer itself.
+mut received := &Item(unsafe { nil })
+assert ch.try_pop(mut received) == .success
+assert voidptr(received) == voidptr(sent)
+assert received.x == 7
+```
+
 Arguments keep their active smartcasts, including when their address escapes.
 A sum-type channel requires storage of the full sum type when popping. A shared destination
 is writable inside its `lock` block. Pointer values can be pushed into a `chan voidptr`.
@@ -11580,6 +11622,10 @@ Module-cache builds keep that runtime in the program prefix; cached objects use 
 Exports in builds without a V `main` also share one guarded runtime initializer across
 cached modules, including the backtrace stubs used on musl systems.
 Native headers that cannot safely share state across units use a single compilation unit.
+When `-parallel-cc` falls back for an opaque native include such as `#include "x.h"`,
+V prints a warning naming the include, even without `-showcc`. A `#flag -I` search path
+does not establish whether the header contains shared state. Use `-silent` to suppress
+the fallback warning.
 The Windows stack overflow reporter supports parallel C compilation.
 
 To select C23 with a compiler that supports it, use

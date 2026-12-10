@@ -1247,7 +1247,9 @@ uppercase type to force the use of uppercase hex digits and an uppercase <code>E
 <a href="https://en.wikipedia.org/wiki/Printf_format_string#Format_placeholder_specification">Format Placeholder Specification</a>
 for more information.</p>
 <p>Scientific float interpolation (<code>e</code>, <code>E</code>, <code>g</code>, or <code>G</code>) uses at least two exponent digits,
-without additional leading zeroes, including when a precision is specified.</p>
+without additional leading zeroes, including when a precision is specified.
+It prints NaN as <code>nan</code>, or <code>-nan</code> when its sign bit is set, and infinities as <code>inf</code> and
+<code>-inf</code> (upper case for <code>E</code> and <code>G</code>), with every C library.</p>
 <div class="language-v">x := 123.4567
 println('[${x:.2}]') // round to two decimal places =&gt; [123.46]
 println('[${x:10}]') // right-align with spaces on the left =&gt; [   123.457]
@@ -2173,9 +2175,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-10T04:34:55.000Z">Last updated:
-                                        2026-12-10 04:34:55, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ea22ba10229f2c2520d8344abb90829d0e31a42e">ea22ba1</a></time>
+                                    <time datetime="2026-12-10T19:05:39.000Z">Last updated:
+                                        2026-12-10 19:05:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/750b7e439ae40c04912ba5b036c9e573cb4a2351">750b7e4</a></time>
                                 </div>
                             </div>
 

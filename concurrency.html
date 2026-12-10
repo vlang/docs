@@ -1308,7 +1308,23 @@ res2 := ch2.try_pop(mut b) // try to perform `b = &lt;-ch2`
 the reason why not.
 These methods also work in generic functions with a <code>chan T</code>. Their arguments must match the
 channel's element storage type, and <code>try_pop(mut value)</code> requires mutable destination storage.
-Arguments keep their active smartcasts, including when their address escapes.
+For a channel of pointers, the destination can be a mutable pointer variable. A successful
+<code>try_pop</code> replaces that pointer; it does not overwrite the object it previously pointed to.
+The destination stays unchanged when the result is <code>.not_ready</code> or <code>.closed</code>.</p>
+<div class="language-v">struct Item {
+    x int
+}
+
+ch := chan &amp;Item{cap: 1}
+sent := &amp;Item{ x: 7 }
+ch &lt;- sent
+// A nil pointer is valid destination storage: try_pop writes the pointer itself.
+mut received := &amp;Item(unsafe { nil })
+assert ch.try_pop(mut received) == .success
+assert voidptr(received) == voidptr(sent)
+assert received.x == 7
+</div>
+<p>Arguments keep their active smartcasts, including when their address escapes.
 A sum-type channel requires storage of the full sum type when popping. A shared destination
 is writable inside its <code>lock</code> block. Pointer values can be pushed into a <code>chan voidptr</code>.
 Methods declared on a channel alias take precedence over these builtins.
@@ -1548,7 +1564,7 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6268"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6291"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1563,9 +1579,9 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-09T17:58:55.000Z">Last updated:
-                                        2026-12-09 17:58:55, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/fca6049f1e062f4e6324899232b86f85faf55c64">fca6049</a></time>
+                                    <time datetime="2026-12-10T19:05:39.000Z">Last updated:
+                                        2026-12-10 19:05:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/750b7e439ae40c04912ba5b036c9e573cb4a2351">750b7e4</a></time>
                                 </div>
                             </div>
 
