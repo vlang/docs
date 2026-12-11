@@ -987,9 +987,10 @@ translation unit rather than split cached modules. Full pedantic C89 support rem
 V's 64-bit integers, mixed declarations and several other constructs require later standards
 or compiler extensions. See <a href="https://github.com/vlang/v/blob/master/doc/../docs/gnu-extensions.md">GNU extension limits</a>.</p>
 <p>Compiler versions differ in the standards they implement. GCC/Clang receive the selected spelling.
-MSVC uses its C11/C17 switches and warns when C23 is mapped to C17. TinyCC maps requested C11/C17/C23
-to C99 under V's conservative compatibility policy, with a warning; this does not imply that
-newer TinyCC releases reject C11 flags. <code>-error-c-std-downgrade</code> makes the policy fallbacks errors.
+MSVC uses its C11/C17 switches and warns when C23 is mapped to C17. TinyCC maps requested
+C11/C17/C23 to C99 under V's conservative compatibility policy, with a warning; this does not
+imply that newer TinyCC releases reject C11 flags. <code>-error-c-std-downgrade</code> makes the policy
+fallbacks errors.
 MSVC cannot select C89/C90/C99, and TinyCC cannot enforce C89/C90; those requests use their
 default language mode with a warning, or fail when downgrade errors are enabled.
 Selecting an ISO spelling does not make those compilers enforce every ISO rule.</p>
@@ -998,7 +999,8 @@ The internal macOS compatibility switch retains its existing C99 behavior.</p>
 <p><code>-cxx-std</code> selects <code>c++11</code>, <code>c++14</code>, <code>c++17</code>, <code>c++20</code>, <code>c++23</code> or the corresponding
 <code>gnu++</code> spelling for C++ helper objects. Its default remains <code>gnu++17</code>.
 MSVC preserves its existing default C++ mode when no selection is supplied. Explicit selections
-currently support C++14, C++17 and C++20; unsupported selections are errors instead of ignored flags.
+currently support C++14, C++17 and C++20; unsupported selections are errors instead of ignored
+flags.
 The selected C and C++ standards and extension mode participate in build cache identities.</p>
 <p>The compile-time string query <code>$if c_std == 'c11' { ... }</code> reports the requested effective
 C dialect, after the extension override. A compiler-specific fallback is reported separately.
@@ -1044,9 +1046,9 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-11T12:34:08.000Z">Last updated:
-                                        2026-12-11 12:34:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/6292ab4bcc5d8da4a31264cf7303b7ae787f401d">6292ab4</a></time>
+                                    <time datetime="2026-12-11T14:06:25.000Z">Last updated:
+                                        2026-12-11 14:06:25, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3cf20cbbaa763fc589dd44fcd989baebeac45bf7">3cf20cb</a></time>
                                 </div>
                             </div>
 
