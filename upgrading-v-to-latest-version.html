@@ -1124,6 +1124,10 @@ A missing object for another module rebuilds that module while retaining compati
 modules. Ignored local names remain stable when cached headers replace source files, so
 reparsed modules can reuse identical C objects. Compiler flags, source changes and dependency
 changes still invalidate the affected objects.</p>
+<p><code>-prod</code> compiles imported V modules together with the program, bypassing the V module-object
+cache so the C optimizer can inline calls across modules, including builtin array access.
+This can increase compilation time compared with development builds. Native C support sources
+still use their separate object cache.</p>
 <p>The stateless native helper used by <code>os</code> for file-descriptor polling supports module caching
 and parallel C compilation. Its dependencies are tracked through C compiler manifests;
 V does not inspect C headers to infer their ownership.</p>
@@ -1164,9 +1168,9 @@ and left alone; see <code>v skills update</code> below.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-11T08:08:59.000Z">Last updated:
-                                        2026-12-11 08:08:59, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/a0fd49a6535d0147fde3b45e484389f3dfc921cc">a0fd49a</a></time>
+                                    <time datetime="2026-12-11T12:34:08.000Z">Last updated:
+                                        2026-12-11 12:34:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/6292ab4bcc5d8da4a31264cf7303b7ae787f401d">6292ab4</a></time>
                                 </div>
                             </div>
 

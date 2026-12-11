@@ -1725,6 +1725,9 @@ when their type names start with a lowercase letter or underscore.</p>
 represent a value, or an error returned from a function.</p>
 <p><code>Option</code> types are declared by prepending <code>?</code> to the type name: <code>?Type</code>.
 <code>Result</code> types use <code>!</code>: <code>!Type</code>.</p>
+<p>Compare an option with <code>none</code> before unwrapping it: <code>value == none</code> or <code>value != none</code>.
+After <code>call()?</code>, the expression has the payload type, so an expression such as
+<code>call()? == none</code> is a type error when the payload is not itself an option.</p>
 <div class="language-v">struct User {
     id   int
     name string
@@ -2168,7 +2171,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4921"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4928"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2183,9 +2186,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-11T08:08:59.000Z">Last updated:
-                                        2026-12-11 08:08:59, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/a0fd49a6535d0147fde3b45e484389f3dfc921cc">a0fd49a</a></time>
+                                    <time datetime="2026-12-11T12:34:08.000Z">Last updated:
+                                        2026-12-11 12:34:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/6292ab4bcc5d8da4a31264cf7303b7ae787f401d">6292ab4</a></time>
                                 </div>
                             </div>
 

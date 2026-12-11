@@ -965,6 +965,8 @@ self-builds, is compiled in-process. The CLI remains in <code>cmd/v</code>; <cod
 handled by the default compiler, and external tools are compiled with it first.</p>
 <p>External tools are cached under the user's V cache directory. Rebuilding a tool
 prunes stale builds while retaining fresh builds for other flags and checkouts.
+Cached tools use the compiler checkout they were built from, even when the cache
+directory is inside another V checkout. Moving the cache does not select a different <code>vlib</code>.
 Pruning accepts only regular metadata files opened without following symbolic
 links. On Unix, it also checks ownership before reading another cache entry.</p>
 <h2 id="selecting-the-c-standard">Selecting the C standard <a href="the-default-compiler.html#selecting-the-c-standard" class="header-anchor" aria-hidden="true">#</a></h2>
@@ -1027,7 +1029,7 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L265"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L270"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1042,9 +1044,9 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-11T08:08:59.000Z">Last updated:
-                                        2026-12-11 08:08:59, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/a0fd49a6535d0147fde3b45e484389f3dfc921cc">a0fd49a</a></time>
+                                    <time datetime="2026-12-11T12:34:08.000Z">Last updated:
+                                        2026-12-11 12:34:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/6292ab4bcc5d8da4a31264cf7303b7ae787f401d">6292ab4</a></time>
                                 </div>
                             </div>
 
