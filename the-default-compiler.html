@@ -147,6 +147,9 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -964,6 +967,42 @@ handled by the default compiler, and external tools are compiled with it first.<
 prunes stale builds while retaining fresh builds for other flags and checkouts.
 Pruning accepts only regular metadata files opened without following symbolic
 links. On Unix, it also checks ownership before reading another cache entry.</p>
+<h2 id="selecting-the-c-standard">Selecting the C standard <a href="the-default-compiler.html#selecting-the-c-standard" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Use <code>-std VALUE</code> or <code>-std=VALUE</code> to select the C dialect for generated code and C helper objects.
+Accepted values are <code>c89</code>, <code>c90</code>, <code>c99</code>, <code>c11</code>, <code>c17</code>, <code>c23</code> and their <code>gnu</code> equivalents
+(including <code>gnu90</code>). The default remains <code>gnu11</code>. Unknown values are errors.</p>
+<p><code>-c-extensions=iso|gnu</code> overrides the extension mode independently. For example,
+<code>-std=c99 -c-extensions=gnu</code> selects <code>gnu99</code> for both the generated unit and native helpers;
+it does not upgrade the runtime to <code>gnu11</code>. With no <code>-std</code>, <code>-c-extensions=iso</code> selects <code>c11</code>.</p>
+<p><code>-strict-c</code> combines <code>-c-extensions=iso</code> and <code>-error-c-std-downgrade</code>. It selects the ISO
+dialect and rejects a compiler downgrade. It does not imply <code>-pedantic-errors</code> or guarantee
+that every runtime, platform header or third-party library conforms to ISO C.</p>
+<p>For C89/C90, V moves for-loop declarations into blocks and converts line comments.
+ISO C89/C90 also use the existing statement-expression lowering pass. Remaining <code>typeof</code> or
+statement expressions in ordinary generated source produce a diagnostic; macro definitions
+are not checked. These builds use a complete generated
+translation unit rather than split cached modules. Full pedantic C89 support remains incomplete:
+V's 64-bit integers, mixed declarations and several other constructs require later standards
+or compiler extensions. See <a href="https://github.com/vlang/v/blob/master/doc/../docs/gnu-extensions.md">GNU extension limits</a>.</p>
+<p>Compiler versions differ in the standards they implement. GCC/Clang receive the selected spelling.
+MSVC uses its C11/C17 switches and warns when C23 is mapped to C17. TinyCC maps requested C11/C17/C23
+to C99 under V's conservative compatibility policy, with a warning; this does not imply that
+newer TinyCC releases reject C11 flags. <code>-error-c-std-downgrade</code> makes the policy fallbacks errors.
+MSVC cannot select C89/C90/C99, and TinyCC cannot enforce C89/C90; those requests use their
+default language mode with a warning, or fail when downgrade errors are enabled.
+Selecting an ISO spelling does not make those compilers enforce every ISO rule.</p>
+<p><code>-c99</code> is deprecated and maps to <code>-std=c99 -c-extensions=gnu</code>, with a warning.
+The internal macOS compatibility switch retains its existing C99 behavior.</p>
+<p><code>-cxx-std</code> selects <code>c++11</code>, <code>c++14</code>, <code>c++17</code>, <code>c++20</code>, <code>c++23</code> or the corresponding
+<code>gnu++</code> spelling for C++ helper objects. Its default remains <code>gnu++17</code>.
+MSVC preserves its existing default C++ mode when no selection is supplied. Explicit selections
+currently support C++14, C++17 and C++20; unsupported selections are errors instead of ignored flags.
+The selected C and C++ standards and extension mode participate in build cache identities.</p>
+<p>The compile-time string query <code>$if c_std == 'c11' { ... }</code> reports the requested effective
+C dialect, after the extension override. A compiler-specific fallback is reported separately.
+FastC retains its existing dialect defaults and rejects these standard-selection flags.</p>
+<p>Raw <code>-cflags</code> remain C-toolchain options and may override a dialect switch; <code>-no-std</code> omits
+V's standard switch so a custom toolchain can use its own flags.</p>
 <p>Cached C builds preserve dependencies of reused modules and regenerate declarations
 and literals needed by changed program code, including fixed-array map keys.
 Warm <code>v run</code> builds retain shared and newly introduced string literals without
@@ -1003,9 +1042,9 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-11T04:30:42.000Z">Last updated:
-                                        2026-12-11 04:30:42, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f61c2977362bbb6df9c0f30623595ad339405b99">f61c297</a></time>
+                                    <time datetime="2026-12-11T08:08:59.000Z">Last updated:
+                                        2026-12-11 08:08:59, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/a0fd49a6535d0147fde3b45e484389f3dfc921cc">a0fd49a</a></time>
                                 </div>
                             </div>
 
@@ -1031,6 +1070,14 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                 <div class="aside">
                     <div class="aside-content">
                         <div class="aside-container">
+                            <div class="title">On this page</div>
+                            <nav>
+                                <ul>
+                                    <li class="active">
+                                        <a href="#selecting-the-c-standard">Selecting the C standard</a>
+                                    </li>
+                                </ul>
+                            </nav>
                         </div>
                         <div class="aside-footer"></div>
                     </div>
