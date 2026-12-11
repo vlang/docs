@@ -196,6 +196,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="functions.html#function-contracts"> Function contracts</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="functions.html#hoisting"> Hoisting</a>
                     </div>
                     <div class="nav-entry">
@@ -977,6 +980,14 @@ fn sub(x int, y int) int {
 </div>
 <p>Just like in Go and C, functions cannot be overloaded.
 This simplifies the code and improves maintainability and readability.</p>
+<h2 id="function-contracts">Function contracts <a href="functions.html#function-contracts" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Experimental <code>requires</code> and <code>ensures</code> clauses specify a function's preconditions and
+postconditions. Conditions use ordinary V scalar expressions; <code>result</code> refers to the returned
+value in a postcondition. Standard C-backend builds check contracts at runtime, and <code>-prod</code>
+erases their checks after type checking. <code>v verify</code> can prove contracts, assertions, and
+arithmetic safety for its supported subset. See
+<a href="https://github.com/vlang/v/blob/master/doc/formal_verification.md">contracts and formal verification</a> for syntax, examples, supported
+types, and the distinction between runtime checks and proofs.</p>
 <h2 id="hoisting">Hoisting <a href="functions.html#hoisting" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Functions can be used before their declaration:
 <code>add</code> and <code>sub</code> are declared after <code>main</code>, but can still be called from <code>main</code>.
@@ -1027,9 +1038,9 @@ assert digits(1, pair()) == 123
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-10T19:05:39.000Z">Last updated:
-                                        2026-12-10 19:05:39, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/750b7e439ae40c04912ba5b036c9e573cb4a2351">750b7e4</a></time>
+                                    <time datetime="2026-12-10T20:26:45.000Z">Last updated:
+                                        2026-12-10 20:26:45, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/301692eeaa6a920d0e51231dd62240d6d85ebb27">301692e</a></time>
                                 </div>
                             </div>
 
@@ -1058,6 +1069,9 @@ assert digits(1, pair()) == 123
                             <div class="title">On this page</div>
                             <nav>
                                 <ul>
+                                    <li class="active">
+                                        <a href="#function-contracts">Function contracts</a>
+                                    </li>
                                     <li class="active">
                                         <a href="#hoisting">Hoisting</a>
                                     </li>
