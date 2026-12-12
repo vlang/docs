@@ -1044,8 +1044,19 @@ produces that struct's address.</p>
 e.g. <code>user = register(user)</code> (or <code>user.register()</code>) instead of <code>register(mut user)</code>.
 Modifying arguments should only be done in performance-critical parts of your application
 to reduce allocations and copying.</p>
-<p>For this reason V doesn't allow the modification of arguments with primitive types (e.g. integers).
-Only more complex types such as arrays and maps may be modified.</p>
+<p>A parameter declared directly as <code>mut value string</code> or <code>mut value int</code> is rejected.
+A generic <code>mut value T</code> parameter can specialize to <code>string</code> or <code>int</code> and update
+the caller's variable.</p>
+<div class="language-v">fn replace[T](mut value T, next T) {
+    value = next
+}
+
+fn main() {
+    mut value := 'original'
+    replace(mut value, 'updated')
+    assert value == 'updated'
+}
+</div>
 <h2 id="variable-number-of-arguments">Variable number of arguments <a href="functions-2.html#variable-number-of-arguments" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>V supports functions that receive an arbitrary, variable amounts of arguments, denoted with the
 <code>...</code> prefix.
@@ -1240,9 +1251,9 @@ The only guarantee is that 600 (from the body of <code>f</code>) will be printed
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-11T14:06:25.000Z">Last updated:
-                                        2026-12-11 14:06:25, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/3cf20cbbaa763fc589dd44fcd989baebeac45bf7">3cf20cb</a></time>
+                                    <time datetime="2026-12-11T16:15:44.000Z">Last updated:
+                                        2026-12-11 16:15:44, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3937500f7bc4abea4366b3b7608c4ecf332444cb">3937500</a></time>
                                 </div>
                             </div>
 
