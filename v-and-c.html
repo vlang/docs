@@ -1064,6 +1064,12 @@ For example, a WebGPU binding needs native declarations for <code>WGPURequestAda
 <code>WGPUStringView</code>, and <code>WGPUFuture</code>, rather than separate V structs with those names.
 Keep the field types consistent with the header too: C <code>size_t</code> corresponds to V <code>uint</code>,
 while C <code>int</code> corresponds to V <code>i32</code>.</p>
+<p>Declare an anonymous member of a C struct, such as <code>struct { int channels; } playback;</code>,
+as an anonymous struct field: <code>playback struct { channels i32 }</code>. V gives that field the
+header's own type, so a copy of the member (<code>p := cfg.playback</code>), an assignment back to it,
+and a <code>struct { ... }</code> literal for it all compile, and a copy keeps the members that the
+V declaration leaves out. A named V struct is a different type from the header's anonymous
+one, so do not use it for such a member.</p>
 <p><strong>C. function redeclarations</strong>
 The situation is similar for <code>C.</code> functions. If you are going to call just 1 function in a
 library, but its .h header declares dozens of them, you will only need to declare that single
@@ -1678,9 +1684,9 @@ with C interop. Other than those, using them could cause more issues than it sol
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-12T10:26:56.000Z">Last updated:
-                                        2026-12-12 10:26:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f09cab266aaa8b5a3f807b8b60b057d48004b7db">f09cab2</a></time>
+                                    <time datetime="2026-12-12T11:14:48.000Z">Last updated:
+                                        2026-12-12 11:14:48, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/1e435642d9265228e98bdb03543db01fbc8df4b3">1e43564</a></time>
                                 </div>
                             </div>
 
