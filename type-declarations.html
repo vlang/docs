@@ -1203,7 +1203,14 @@ fn main() {
 </div>
 <h3 id="implement-an-interface">Implement an interface <a href="type-declarations.html#implement-an-interface" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>A type implements an interface by implementing its methods and fields.
-Equivalent fixed array lengths in method signatures may use different constant expressions.
+An <code>@[unsafe]</code> implementation can only satisfy a method declared <code>@[unsafe]</code> in the interface.
+The checker applies the same unsafe-call rules through that interface as it does to a direct
+call to an <code>@[unsafe]</code> method. A safe implementation can satisfy either declaration.
+Automatic formatting of an interface value skips an <code>@[unsafe]</code> concrete <code>str()</code> method.</p>
+<p>The <code>free()</code> methods on <code>hash.Hash</code>, <code>log.Logger</code>, and <code>rand.PRNG</code> are declared
+<code>@[unsafe]</code>. Call them inside an <code>unsafe</code> block once the value and any aliases
+to its state are no longer in use.</p>
+<p>Equivalent fixed array lengths in method signatures may use different constant expressions.
 Callback userdata parameters may use <code>voidptr</code> or a concrete pointer type.
 An interface field's default value may be a pointer to a type that implements the interface.
 Fixed array fields are supported when converting a pointer to an interface with <code>I(value)</code>
@@ -2186,9 +2193,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-13T00:53:39.000Z">Last updated:
-                                        2026-12-13 00:53:39, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f0f729dfa8ccc7eba9c2ffeb1df225596c261433">f0f729d</a></time>
+                                    <time datetime="2026-12-13T05:22:06.000Z">Last updated:
+                                        2026-12-13 05:22:06, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/098d3405db896848a14731eddbd98b16a31d8821">098d340</a></time>
                                 </div>
                             </div>
 
