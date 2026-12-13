@@ -1431,6 +1431,8 @@ Chained array methods also use the concrete result type of a generic mapper, as 
 <p>An array is a collection of data elements of the same type. An array literal is a
 list of expressions surrounded by square brackets. An individual element can be
 accessed using an <em>index</em> expression. Indexing starts from <code>0</code>.</p>
+<p>Array elements must have a value type: <code>void</code> is not allowed, including through aliases or
+nested arrays. Arrays of <code>voidptr</code> or functions returning <code>void</code> are allowed.</p>
 <p>A string literal keeps its string type even when its text names a type alias.
 For example, <code>['Speed']</code> contains strings, while <code>[Speed(7)]</code> contains <code>Speed</code> values.</p>
 <p>In <code>==</code> and <code>!=</code> comparisons, array and map literals use the element or value type of the
@@ -1751,7 +1753,8 @@ shifts all following elements to the right</li>
 <li><code>a.insert(i, [3, 4, 5])</code> inserts several elements</li>
 <li><code>a.prepend(val)</code> inserts a value at the beginning, equivalent to <code>a.insert(0, val)</code></li>
 <li><code>a.prepend(arr)</code> inserts elements of array <code>arr</code> at the beginning</li>
-<li><code>a.trim(new_len)</code> truncates the length (if <code>new_length &lt; a.len</code>, otherwise does nothing)</li>
+<li><code>a.trim(new_len)</code> shortens the array to <code>new_len</code> elements. It panics for negative lengths
+and does nothing if <code>new_len &gt;= a.len</code>.</li>
 <li><code>a.clear()</code> empties the array without changing <code>cap</code> (equivalent to <code>a.trim(0)</code>)</li>
 <li><code>a.delete_many(start, size)</code> removes <code>size</code> consecutive elements from index <code>start</code>,
 preserving order. On the C backend, it reuses the backing buffer and keeps capacity when
@@ -1942,6 +1945,9 @@ return type as its element type. Filtering still produces a dynamic array.</p>
 <p>V also supports arrays with fixed size. Unlike ordinary arrays, their
 length is constant. You cannot append elements to them, nor shrink them.
 You can only modify their elements in place.</p>
+<p>Assigning a fixed size array to a new variable copies its elements. For example, given an
+immutable <code>a</code> of type <code>[4]u16</code>, you can change <code>b[0]</code> after <code>mut b := a</code> without changing <code>a[0]</code>.
+Elements that contain references can still share the data they point to.</p>
 <p>Iteration preserves the complete element type, including pointers to generic structs.
 For example, iterating over <code>[2]&amp;Box[string]</code> yields <code>&amp;Box[string]</code> values.</p>
 <p>However, access to the elements of fixed size arrays is more efficient,
@@ -2036,6 +2042,8 @@ copy(mut buf, 'hello')
 println(buf.bytestr()) // =&gt; hel
 </div>
 <h2 id="maps">Maps <a href="v-types.html#maps" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>To pass a map's address as a <code>voidptr</code>, use <code>voidptr(&amp;m)</code>.
+Casting the map value itself with <code>voidptr(m)</code> is invalid, including inside <code>unsafe</code>.</p>
 <p>Methods and references on map iteration values address the stored element, including nested maps.
 Postfix updates to a mutable map value field, such as <code>m[key].level++</code>, update the stored
 entry and insert a zero value first when the key is absent. The key is evaluated once.</p>
@@ -2186,9 +2194,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-13T05:22:06.000Z">Last updated:
-                                        2026-12-13 05:22:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/098d3405db896848a14731eddbd98b16a31d8821">098d340</a></time>
+                                    <time datetime="2026-12-13T22:11:35.000Z">Last updated:
+                                        2026-12-13 22:11:35, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/8018d4c48b6c838b3c2978aec4a49f9bfaa0aa47">8018d4c</a></time>
                                 </div>
                             </div>
 

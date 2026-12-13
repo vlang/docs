@@ -965,6 +965,8 @@ do <code>type NewType = ExistingType</code>.<br/>
 This is a special case of a <a href="type-declarations.html#sum-types">sum type</a> declaration.</p>
 <p>Methods declared on a fixed-array alias keep that alias receiver, including methods whose names
 match builtin array methods.</p>
+<p>Inherited generic <code>mut</code> methods update the original alias value, including through a <code>mut</code>
+parameter whose alias has the same name as its underlying type in another module.</p>
 <p>Enum aliases stored in struct fields support <code>.str()</code> and interpolation using the enum's value name.
 Aliases also inherit custom <code>.str()</code> methods, including after unwrapping an optional alias value.</p>
 <p>Numeric aliases use ordinary conversions for initialization:</p>
@@ -1937,11 +1939,16 @@ fn main() {
 }
 </div>
 <h2 id="generics">Generics <a href="type-declarations.html#generics" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Generic callback parameters retain their declared return shape while inferring element types.
+For example, <code>maps.flat_map</code> requires a callback returning an array, even when its element type
+is inferred from the callback.</p>
 <p>Cross-module privacy violations that do not depend on type parameters are diagnosed even
 in the program's unused generic functions and methods. Accesses that depend on type parameters
 are checked in concrete instances.</p>
 <p>Generic method calls retain the declaring modules of their type arguments when selecting
-the concrete method, including methods returning Result or Option values.</p>
+the concrete method, including methods returning Result or Option values.
+Unwrapping those values with <code>or</code> preserves the caller's type even when the generic function's
+module declares a different type with the same name.</p>
 <p>Omitted fields of a generic struct use their declared defaults, including in nested structs.
 This also applies through concrete generic aliases and imported structs; defaults use the
 imports visible in the declaring file.
@@ -2007,7 +2014,9 @@ When an imported generic constructs a caller's struct, omitted fields use that s
 including shared fields and fixed arrays. This applies to value and heap literals and
 Result returns.
 Inside a generic declaration, its type parameters take precedence over same-named concrete
-types. A concrete single-letter struct can still be passed as a generic type argument.</p>
+types. A concrete single-letter struct can still be passed as a generic type argument.
+Generic struct fields retain their concrete argument types when read or printed, even if a
+module type or imported alias has the same name as the declared type parameter.</p>
 <p>Currently generic function definitions must declare their type parameters, but in
 future versions, V will infer generic type parameters from single-letter type names in
 runtime parameter types. This is why the <code>find_by_id(1)</code> calls above can omit <code>[T]</code>,
@@ -2027,6 +2036,8 @@ For a declared optional return such as <code>fn optional[T](value T) ?T</code>, 
 provides <code>f64</code> context to untyped numeric literals; typed arguments still determine their own type.</p>
 <p>Nested generic calls preserve reference return types when passed directly to another generic
 call, including references stored as map values.</p>
+<p>A parameter declared as <code>[]T</code> still requires an array when its type argument is inferred.
+For <code>fn first[T](values []T) T</code>, <code>first([1, 2])</code> infers <code>T</code> as <code>int</code>, while <code>first(5)</code> is invalid.</p>
 <p>Generic variadic calls in a reflected field loop infer each scalar or array argument as one
 element. Spreading an array with <code>...</code> instead infers the variadic element type from its contents.
 For <code>fn accept[T](items ...T)</code>, both <code>accept(1, 2)</code> and <code>accept(...[1, 2])</code> infer <code>T</code> as <code>int</code>.
@@ -2178,7 +2189,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4947"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4960"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2193,9 +2204,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-13T05:22:06.000Z">Last updated:
-                                        2026-12-13 05:22:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/098d3405db896848a14731eddbd98b16a31d8821">098d340</a></time>
+                                    <time datetime="2026-12-13T22:11:35.000Z">Last updated:
+                                        2026-12-13 22:11:35, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/8018d4c48b6c838b3c2978aec4a49f9bfaa0aa47">8018d4c</a></time>
                                 </div>
                             </div>
 

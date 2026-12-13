@@ -1384,7 +1384,9 @@ for user in &amp;users {
 <p>When an identifier is just a single underscore, it is ignored.</p>
 <h4 id="custom-iterators">Custom iterators <a href="statements-&-expressions.html#custom-iterators" class="header-anchor" aria-hidden="true">#</a></h4>
 <p>Types that implement a <code>next</code> method returning an <code>Option</code> can be iterated
-with a <code>for</code> loop.</p>
+with a <code>for</code> loop.
+An immutable iterator value or parameter is copied for iteration. Its <code>next</code> method keeps the
+type's declaring module, including when the loop is inside that module.</p>
 <div class="language-v">struct SquareIterator {
     arr []int
 mut:
@@ -1744,7 +1746,7 @@ a nested loop, and those do not risk violating memory-safety.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2514"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2525"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1759,9 +1761,9 @@ a nested loop, and those do not risk violating memory-safety.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-13T05:22:06.000Z">Last updated:
-                                        2026-12-13 05:22:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/098d3405db896848a14731eddbd98b16a31d8821">098d340</a></time>
+                                    <time datetime="2026-12-13T22:11:35.000Z">Last updated:
+                                        2026-12-13 22:11:35, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/8018d4c48b6c838b3c2978aec4a49f9bfaa0aa47">8018d4c</a></time>
                                 </div>
                             </div>
 

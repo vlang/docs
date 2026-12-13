@@ -999,9 +999,14 @@ Example:</p>
 libraries and include files for Windows and Linux. V will provide you with a link.</p>
 <h2 id="portable-c-output-(-os-cross)">Portable C output (<code>-os cross</code>) <a href="cross-compilation.html#portable-c-output-(-os-cross)" class="header-anchor" aria-hidden="true">#</a></h2>
 <p><code>-os cross</code> is not a platform. It asks for <em>portable</em> C,
-i.e. C that is not tied to one OS, architecture or C compiler, so that a single
-generated file can be compiled on any of them. It is how V's own bootstrap
-snapshot <code>vc/v.c</code> is produced, and it only makes sense with <code>-o file.c</code>:</p>
+i.e. C that is not tied to one architecture or C compiler, so that a single
+generated file can be compiled on Unix-like systems such as Linux, macOS and
+FreeBSD. It still names some files of the V checkout that generated it (see
+below). Windows is not covered: files written for one OS, such as <code>x_nix.c.v</code>
+and <code>x_windows.c.v</code>, contribute only the generating host's variant, so Windows
+needs a file of its own; V's Windows snapshot is generated with <code>-cross</code> (below).
+It is how V's own bootstrap snapshot <code>vc/v.c</code> is produced, and it only makes
+sense with <code>-o file.c</code>:</p>
 <pre><code class="language-shell">v -os cross -o /tmp/v.c cmd/v
 cc -o v_from_c /tmp/v.c -lm -lpthread
 </code></pre>
@@ -1031,9 +1036,15 @@ everywhere_else();
 <p>Conditions that do not depend on the target - <code>$if prealloc</code>, <code>$if debug</code>, <code>-d</code>
 values - are still resolved while generating, exactly as in an ordinary build.
 <code>#include</code>s written inside a <code>$if</code>, or carrying a target prefix such as
-<code>#include linux &lt;sys/timerfd.h&gt;</code>, are guarded the same way, and headers or C
-sources shipped alongside your code are embedded into the output instead of
-being referenced by a path that will not exist on the machine that compiles it.</p>
+<code>#include linux &lt;sys/timerfd.h&gt;</code>, are guarded the same way.</p>
+<p>A quoted <code>#include</code> or an <code>#insert</code> in V source is not copied into the output.
+The local headers and C sources of your program, and those of the V modules it
+imports (for example <code>vlib/os/fd_poll.h</code> or <code>vlib/net/afunix.h</code>), are referenced
+by their absolute path on the machine that generated the file. The machine that compiles it needs
+those files at the same paths, and a link also needs the native objects and
+library flags, which <code>-generate-c-project</code> exports. V's published <code>vc/v.c</code> and
+<code>vc/v_win.c</code> are generated this way, then rewritten by <code>cmd/tools/gen_vc</code> to
+paths relative to a V checkout, and <code>make</code> compiles them inside one.</p>
 <p>What is <em>not</em> portable, and is therefore decided while generating, for the host
 V runs on:</p>
 <ul>
@@ -1071,7 +1082,7 @@ with <code>-D__V_HEADERLESS_LIBC=0</code> to use it on a 64-bit one too.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10928"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10950"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1086,9 +1097,9 @@ with <code>-D__V_HEADERLESS_LIBC=0</code> to use it on a 64-bit one too.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-13T05:22:06.000Z">Last updated:
-                                        2026-12-13 05:22:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/098d3405db896848a14731eddbd98b16a31d8821">098d340</a></time>
+                                    <time datetime="2026-12-13T22:11:35.000Z">Last updated:
+                                        2026-12-13 22:11:35, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/8018d4c48b6c838b3c2978aec4a49f9bfaa0aa47">8018d4c</a></time>
                                 </div>
                             </div>
 

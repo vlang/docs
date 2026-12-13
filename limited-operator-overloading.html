@@ -1042,7 +1042,7 @@ They cannot be explicitly overridden.</p>
 <p>To improve safety and maintainability, operator overloading is limited.</p>
 <h3 id="type-restrictions">Type restrictions <a href="limited-operator-overloading.html#type-restrictions" class="header-anchor" aria-hidden="true">#</a></h3>
 <ul>
-<li>When overriding <code>&lt;</code> and <code>==</code>, the return type must be strictly <code>bool</code>.</li>
+<li>Overloads of <code>&lt;</code> and <code>==</code> must return <code>bool</code>. A type alias for <code>bool</code> is invalid here.</li>
 <li>Enums and interfaces cannot overload operators, but an alias of an enum can.</li>
 <li>Both arguments must have the same type (just like with all operators in V).</li>
 <li>Overloaded operators have to return the same type as the argument
@@ -1064,7 +1064,7 @@ or multidimensional syntax like <code>tensor[1, ..]</code>.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10306"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10337"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1079,9 +1079,9 @@ or multidimensional syntax like <code>tensor[1, ..]</code>.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-13T05:22:06.000Z">Last updated:
-                                        2026-12-13 05:22:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/098d3405db896848a14731eddbd98b16a31d8821">098d340</a></time>
+                                    <time datetime="2026-12-13T22:11:35.000Z">Last updated:
+                                        2026-12-13 22:11:35, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/8018d4c48b6c838b3c2978aec4a49f9bfaa0aa47">8018d4c</a></time>
                                 </div>
                             </div>
 
