@@ -1128,6 +1128,10 @@ changes still invalidate the affected objects.</p>
 cache so the C optimizer can inline calls across modules, including builtin array access.
 This can increase compilation time compared with development builds. Native C support sources
 still use their separate object cache.</p>
+<p><code>-prod</code> also links with link-time optimization (<code>-flto</code>), except with TinyCC and for shared
+libraries. A <code>clang</code> that builds for MinGW on Windows can pass the program to the linker for that
+only through <code>lld</code>: when it would link with MinGW's GNU <code>ld</code>, V adds <code>-fuse-ld=lld</code>, and when
+<code>clang</code> finds no <code>lld</code>, it links without <code>-flto</code>.</p>
 <p>The stateless native helper used by <code>os</code> for file-descriptor polling supports module caching
 and parallel C compilation. Its dependencies are tracked through C compiler manifests;
 V does not inspect C headers to infer their ownership.</p>
@@ -1168,9 +1172,9 @@ and left alone; see <code>v skills update</code> below.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-14T10:53:39.000Z">Last updated:
+                                        2026-12-14 10:53:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/716c77f04ca9384a6850ae2e7f6aa828134c0489">716c77f</a></time>
                                 </div>
                             </div>
 

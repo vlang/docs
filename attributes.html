@@ -971,6 +971,9 @@ statically known. See <a href="https://github.com/vlang/v/blob/master/doc/ffi_li
 function/struct/enum declaration and applies only to the following declaration.
 Attributes with arguments support both <code>name: value</code> and call-style <code>name(value)</code> syntax.
 Call-style attributes can also use named arguments.</p>
+<p>On struct fields and enum values, <code>v fmt</code> preserves call-style attributes such as
+<code>@[json(name: 'user_name')]</code>, even when the attribute has no schema. If the input already uses
+separate attributes such as <code>@[json; json_name: 'user_name']</code>, the formatter keeps them separate.</p>
 <p>The C backend emits <code>@[_constructor]</code> and <code>@[_destructor]</code> as GNU function attributes before the
 function declarator, so definitions compile with GCC and Clang. When supported by the C compiler,
 these hooks run before <code>main</code> and after it returns. They must not depend on V's runtime being
@@ -1243,7 +1246,7 @@ fn main() {
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8889"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8905"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1258,9 +1261,9 @@ fn main() {
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-14T10:53:39.000Z">Last updated:
+                                        2026-12-14 10:53:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/716c77f04ca9384a6850ae2e7f6aa828134c0489">716c77f</a></time>
                                 </div>
                             </div>
 

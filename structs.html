@@ -1055,6 +1055,15 @@ Required fields must also be supplied when using short struct arguments in funct
 <p>This example will not compile, since the field <code>n</code> isn't explicitly initialized:</p>
 <div class="language-v">_ = Foo{}
 </div>
+<p>A generic struct literal follows the same initialization rules after its type arguments
+are resolved. This includes literals using a type parameter directly, such as <code>T{}</code>.
+Use <code>$zero(T)</code> when generic code needs a default value to populate explicitly, for
+example while decoding data. It applies the struct's field defaults without checking
+whether required fields were supplied.</p>
+<p>For a struct type, an empty generic optional literal <code>?T{}</code> produces <code>none</code>, like
+an empty concrete optional struct literal. Earlier versions produced a present default
+value. To retain that behavior, return <code>$zero(T)</code> from a function returning <code>?T</code>;
+the value is wrapped in a present option.</p>
 <p><a id='short-struct-initialization-syntax'></a></p>
 <h2 id="short-struct-literal-syntax">Short struct literal syntax <a href="structs.html#short-struct-literal-syntax" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Here &quot;short&quot; means omitting the field names and relying on the struct field
@@ -1411,7 +1420,7 @@ targeted.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L3470"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L3475"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1426,9 +1435,9 @@ targeted.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-14T10:53:39.000Z">Last updated:
+                                        2026-12-14 10:53:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/716c77f04ca9384a6850ae2e7f6aa828134c0489">716c77f</a></time>
                                 </div>
                             </div>
 
