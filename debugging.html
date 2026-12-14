@@ -1044,6 +1044,9 @@ such as <code>v -b arm64 file.v</code>, automatically builds and runs a full com
 Later requests reuse it until its compiler or source dependencies change. <code>VTOOLS_NO_CACHE=1</code>
 builds a temporary full compiler for each request instead. To include optional backends in <code>v</code>
 itself, use <code>v -compile-backend arm64 self</code> or <code>v -all-backends self</code>.</p>
+<p>On ARM64 macOS, <code>v -b arm64 self</code> uses the native backend to build the full V CLI.
+Use <code>v -b arm64 self -o varmv</code> to keep the current compiler and try the new one with
+<code>./varmv -b arm64 run examples/hello_world.v</code> from the repository root.</p>
 <p>Use <code>v -native file.v</code> or <code>v -b native file.v</code> to select the native backend for the target
 architecture. Without <code>-arch</code>, the target defaults to the compiler's host architecture.
 Pass <code>-arch amd64</code> to select <code>-b amd64</code> (<code>-b x64</code>), or <code>-arch arm64</code> to select <code>-b arm64</code>.
@@ -1120,7 +1123,7 @@ String literals in these calls use V escape sequences and must decode to valid U
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11187"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11217"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1135,9 +1138,9 @@ String literals in these calls use V escape sequences and must decode to valid U
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-14T19:53:29.000Z">Last updated:
+                                        2026-12-14 19:53:29, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/7b95fa1953f4fb9b75aab4d63ae6f4bc8825e024">7b95fa1</a></time>
                                 </div>
                             </div>
 

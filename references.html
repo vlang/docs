@@ -967,6 +967,14 @@ Parentheses around a concrete value or pointer also work when assigning or retur
 or result interface; the conversion is applied once.</p>
 <p>Returning a stored pointer field returns that pointer value. It does not borrow the storage of
 the containing struct, unlike taking the address of one of its fields.</p>
+<p>For a field declared as <code>letter ?rune</code>, <code>field := &amp;token.letter</code> takes the address of the
+whole option. The pointer has type <code>&amp;?rune</code> and remains valid when the field holds <code>none</code>.
+Use <code>if letter := *field { ... }</code> to read the payload. A guard on <code>field</code> itself is invalid
+because the pointer is always present. Writing through <code>*field</code> requires <code>unsafe</code>.</p>
+<p>A parameter of type <code>&amp;?rune</code> requires storage for the whole option. The expression
+<code>&amp;token.letter?</code> addresses the unwrapped rune and has type <code>&amp;rune</code>.
+Take the address before a check such as <code>if token.letter != none</code> narrows the field to a rune.
+The usual restrictions on references to array elements and map values also apply to their fields.</p>
 <div class="language-v">struct Foo {}
 
 fn (foo Foo) bar_method() {
@@ -1037,7 +1045,7 @@ For example, a generic tree structure definition would look like this:</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4463"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4479"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1052,9 +1060,9 @@ For example, a generic tree structure definition would look like this:</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-14T19:53:29.000Z">Last updated:
+                                        2026-12-14 19:53:29, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/7b95fa1953f4fb9b75aab4d63ae6f4bc8825e024">7b95fa1</a></time>
                                 </div>
                             </div>
 
