@@ -1109,10 +1109,13 @@ explicitly with <code>%k</code>, <code>%w</code> and related modifiers.</p>
 <p>The <code>raw</code> and <code>intel</code> modifiers affect GNU-style inline assembly emitted by the C backend. MSVC
 does not support this form of inline assembly on 64-bit targets, and individual instructions or
 constraints can still depend on the selected C compiler and target architecture.</p>
-<p>With the C backend, an <code>@[_naked]</code> function owns its complete machine ABI in inline
+<p>With the C backend, a <code>@[naked]</code> function (also spelled <code>@[_naked]</code>) owns its machine ABI in inline
 assembly, including its prologue, epilogue, and return register. Such a function can return
 an integer or pointer through assembly without a V <code>return</code> statement. Clang requires a naked
-body to contain only assembly; ordinary V functions still require a V return path.</p>
+body to contain only assembly. Ordinary V functions still require a V return path.</p>
+<p>Use <code>@[section: '.text.isr']</code> to place a function in a named section. Choose a section name
+supported by the target and use the linker script to assign its address. Both attributes can
+appear together. The C backend omits both when targeting MSVC.</p>
 <p>When V builds a binary with <code>-cc msvc</code>, it stops with an error at the first inline assembly block
 that the program uses. Guard such a block with <code>$if !msvc</code>.</p>
 <h2 id="whole-function-assembly">Whole-function assembly <a href="other-v-features.html#whole-function-assembly" class="header-anchor" aria-hidden="true">#</a></h2>
@@ -1335,7 +1338,7 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12240"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12318"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1350,9 +1353,9 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-15T22:07:12.000Z">Last updated:
+                                        2026-12-15 22:07:12, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3f00edacf8ba2280aa3c33af9d70fb6a4b8fa36c">3f00eda</a></time>
                                 </div>
                             </div>
 

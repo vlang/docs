@@ -1110,6 +1110,27 @@ can choose whatever instructions copy the biggest chunks of memory, when perform
 from the variables which have types that you have aligned this way.</p>
 </blockquote>
 <p>See also <a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">&quot;What Every Programmer Should Know About Memory&quot;, by Ulrich Drepper</a> .</p>
+<h3 id="@size-n-and-@offset-n"><code>@[size: N]</code> and <code>@[offset: N]</code> <a href="performance-tuning.html#@size-n-and-@offset-n" class="header-anchor" aria-hidden="true">#</a></h3>
+<p>Use <code>@[size: N]</code> on a struct to set its exact size in bytes. Use <code>@[offset: N]</code> after a
+field to set its byte position from the start of the struct. You can use either attribute
+independently. Gaps are padding and do not add fields to reflection or struct literals.</p>
+<div class="language-v">@[size: 16]
+struct Header {
+    kind u8
+    id   u32 @[offset: 8]
+}
+
+assert sizeof(Header) == 16
+assert __offsetof(Header, id) == 8
+</div>
+<p>Use decimal integers from 0 to 2147483647. Fields stay in declaration order and
+cannot overlap. An unspecified offset follows the normal alignment rules. Use <code>@[packed]</code>
+for unaligned fields. The size must fit all fields and be a multiple of the struct alignment,
+including any increase from <code>@[aligned: N]</code>. Without <code>@[size]</code>, V rounds the end of the last
+field up to that alignment.</p>
+<p>The C, ARM64 and AMD64 backends support explicit layout for non-empty, non-generic V structs
+containing only booleans, characters, runes, integers, and floating-point numbers.
+Use fixed-width integers for layouts shared between targets since <code>int</code> and <code>uint</code> vary in size.</p>
 <h3 id="@minify"><code>@[minify]</code> <a href="performance-tuning.html#@minify" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>The <code>@[minify]</code> attribute can be added to a struct, allowing the compiler to reorder the fields in
 a way that minimizes internal gaps while maintaining alignment. Using the <code>@[minify]</code> attribute may
@@ -1257,7 +1278,7 @@ rm pgo_gen
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10448"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10495"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1272,9 +1293,9 @@ rm pgo_gen
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-15T22:07:12.000Z">Last updated:
+                                        2026-12-15 22:07:12, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3f00edacf8ba2280aa3c33af9d70fb6a4b8fa36c">3f00eda</a></time>
                                 </div>
                             </div>
 

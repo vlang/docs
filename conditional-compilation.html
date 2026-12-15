@@ -963,6 +963,7 @@
 executable, if a provided custom flag is not passed.</p>
 <p>V will still type check the function and all its calls, <em>even</em> if they will not be present in the
 final executable, due to the passed -d flags.</p>
+<p>Use <code>if</code> inside the attribute, as in <code>@[if trace_logs ?]</code>. Reserve <code>$if</code> for compile-time blocks.</p>
 <p>In order to see it in action, run the following example with <code>v run example.v</code> once,
 and then a second time with <code>v -d trace_logs run example.v</code>:</p>
 <div class="language-v">@[if trace_logs ?]
@@ -1700,7 +1701,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9191"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9236"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1715,9 +1716,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-15T22:07:12.000Z">Last updated:
+                                        2026-12-15 22:07:12, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3f00edacf8ba2280aa3c33af9d70fb6a4b8fa36c">3f00eda</a></time>
                                 </div>
                             </div>
 
