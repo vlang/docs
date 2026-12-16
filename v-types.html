@@ -734,6 +734,9 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1395,6 +1398,9 @@ f2 := 456e+2 // 45600
 <h3 id="checked-integer-arithmetic">Checked integer arithmetic <a href="v-types.html#checked-integer-arithmetic" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>At runtime, integer arithmetic wraps on overflow, a shift by the bit width or more gives <code>0</code>,
 and a cast to a smaller integer type keeps the low bits.
+By default, dividing the minimum signed integer by <code>-1</code> returns that minimum value,
+and the corresponding remainder is <code>0</code>. Integer division and remainder by zero panic at runtime.
+These rules also apply to <code>/=</code> and <code>%=</code>.
 String interpolation preserves that integer width before formatting a wrapped result.</p>
 <p>Known excessive literal counts for <code>&lt;&lt;</code> and <code>&gt;&gt;</code> are rejected at compile time. For a direct
 integer-literal left operand, these operators reject literal counts of 64 or more. Use a wider left
@@ -2206,9 +2212,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-15T22:07:12.000Z">Last updated:
-                                        2026-12-15 22:07:12, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/3f00edacf8ba2280aa3c33af9d70fb6a4b8fa36c">3f00eda</a></time>
+                                    <time datetime="2026-12-16T07:47:57.000Z">Last updated:
+                                        2026-12-16 07:47:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/ca8b37eeb3ce25ea5fd2c2500a7de2bb0874d88d">ca8b37e</a></time>
                                 </div>
                             </div>
 

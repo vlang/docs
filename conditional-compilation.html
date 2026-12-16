@@ -734,6 +734,9 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1525,6 +1528,119 @@ numbers: [1, 2, 3]
 3
 </code></pre>
 <p>See more <a href="https://github.com/vlang/v/blob/master/vlib/v/TEMPLATES.md">details</a></p>
+<h3 id="$html-for-escaped-html-templates"><code>$html</code> for escaped HTML templates <a href="conditional-compilation.html#$html-for-escaped-html-templates" class="header-anchor" aria-hidden="true">#</a></h3>
+<p><code>$html('path/to/template.html')</code> renders a template and returns a trusted
+<code>html.Html</code> value (a <code>string</code> alias). <code>${expr}</code> interpolations are HTML-escaped.
+<code>$html</code> has one value syntax: <code>@{expr}</code> is veb's spelling and is rejected with a
+diagnostic — write <code>${expr}</code> instead. To emit trusted markup, mark it explicitly
+with <code>html.raw(...)</code>:</p>
+<div class="language-v">import x.templating.html
+
+fn render(name string) html.Html {
+    return $html('page.html')
+}
+
+fn main() {
+    println(render('&lt;b&gt;'))
+}
+</div>
+<p>page.html:</p>
+<pre><code class="language-html">&lt;h1&gt;${name}&lt;/h1&gt;
+</code></pre>
+<p>output:</p>
+<pre><code class="language-html">&lt;h1&gt;&amp;lt;b&amp;gt;&lt;/h1&gt;
+</code></pre>
+<p>To emit a literal <code>${...}</code>, write <code>$${...}</code>: <code>$$</code> is a literal dollar, and the
+following <code>{...}</code> is plain text. A <code>$</code> not followed by <code>{</code> is already literal (<code>$5</code>).
+HTML comments in <code>.html</code> templates, including multi-line comments, are literal:
+<code>${...}</code> and <code>@{...}</code> inside <code>&lt;!-- ... --&gt;</code> are not interpolated. In <code>.html</code>
+templates, <code>@(...)</code> and a bare <code>@name</code> are rejected like <code>@{...}</code>; write <code>@@</code> for a
+literal <code>@</code>. A <code>.txt</code>/<code>.svg</code> file passed to <code>$html</code> is compiled in simple text mode:
+<code>${...}</code> is still escaped, but <code>@html(...)</code> is literal and the <code>@</code> diagnostics above
+do not run. <code>@endif</code> and <code>@endfor</code> are accepted as aliases of <code>@end</code>.
+<code>@js</code>/<code>@css</code> are <code>$tmpl</code>/veb conveniences, not <code>$html</code> directives: write
+<code>&lt;script src=&quot;...&quot;&gt;</code> / <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;...&quot;&gt;</code> explicitly. <code>@import</code>
+inside <code>&lt;style&gt;</code> is plain CSS.
+The module must be imported; it can be aliased (<code>import x.templating.html as thtml</code>),
+and the generated call uses that alias. Template bodies and <code>@params</code> are compiled
+in the caller's file, so they see the caller's imports too: a template that uses
+<code>html.raw</code>/<code>html.Html</code> needs the caller to import the module as <code>html</code> (or to use
+the same alias consistently). For a template shared by callers with different
+aliases, pass trusted values as params and keep one alias for the <code>html.Html</code>
+parameter type, or use a wrapper module. <code>$html</code> is a fixed spelling — there is no
+<code>$thtml.html</code>. <code>$html</code> is compile-time only: the path must be a string literal, a
+<code>const</code>/local with a known compile-time value, or a <code>+</code> of those. <code>$html</code> keeps
+HTML literal: veb's tag sugar (<code>.class {</code>, <code>#id {</code>, <code>span.class {</code>) is not active
+there. <code>$html</code> and <code>@html</code> name the template file exactly, extension included
+(<code>$html('page.html')</code>, <code>@html('card.html', item)</code>); nothing is appended, and a missing
+extension is reported with the intended name as a hint. Both resolve the path relative
+to the calling file (<code>$html</code>) or the including template (<code>@html</code>), then try that
+directory's <code>templates/</code> subdirectory, the nearest <code>templates/</code> root, and the nearest
+<code>v.mod</code> root. The veb <code>%key</code>
+translation shorthand is not expanded; use <code>${veb.tr(...)}</code> explicitly if you need
+it. <code>$tmpl</code> keeps its raw semantics.
+<code>x.templating.html</code> and <code>encoding.html</code> both bind the default alias <code>html</code>; import
+one of them with <code>as</code> when a file needs both.</p>
+<h3 id="typed-templates-@params-and-@html">Typed templates: <code>@params</code> and <code>@html</code> <a href="conditional-compilation.html#typed-templates-@params-and-@html" class="header-anchor" aria-hidden="true">#</a></h3>
+<p>An <code>$html</code> template whose first non-comment, non-blank line is <code>@params</code> becomes a function.
+The line declares the parameter list and is not rendered. Only one <code>@params</code> line is
+allowed; a second one is a compile-time error. A leading HTML comment may precede it;
+a trailing <code>//</code> comment on the <code>@params</code> line is ignored:</p>
+<pre><code class="language-html">@params name string, count int
+&lt;h1&gt;${name}&lt;/h1&gt;&lt;p&gt;${count}&lt;/p&gt;
+</code></pre>
+<div class="language-v">import x.templating.html
+
+out := $html('page.html', '&lt;b&gt;', 3)
+// &lt;h1&gt;&amp;lt;b&amp;gt;&lt;/h1&gt;&lt;p&gt;3&lt;/p&gt;
+</div>
+<p>A typed <code>$html</code> template is emitted as a private function once per calling
+file, so calling it several times does not duplicate code. The parameters use
+ordinary V syntax on a single line, including a trailing <code>@[params]</code> struct for
+named slots. Multi-line <code>@params</code> declarations and <code>/* ... */</code> block comments are
+not supported:</p>
+<pre><code class="language-html">@params page &amp;Page, layout Layout
+&lt;main&gt;${layout.content}&lt;/main&gt;
+@if sidebar := layout.sidebar
+&lt;aside&gt;${sidebar}&lt;/aside&gt;
+@end
+</code></pre>
+<div class="language-v">@[params]
+struct Layout {
+    title   string
+    content html.Html
+    sidebar ?html.Html
+}
+
+$html('layout.html', page, title: page.title, content: html.raw('&lt;b&gt;body&lt;/b&gt;'))
+</div>
+<p>Nested typed partials use <code>@html</code>:</p>
+<pre><code class="language-html">@params items []Card
+&lt;ul&gt;
+@for item in items
+@html('card.html', item)
+@end
+&lt;/ul&gt;
+</code></pre>
+<p><code>card.html</code> must declare <code>@params</code>. <code>$html</code> has no <code>@include</code>: that directive is a
+textual paste that reads the caller's locals, so <code>$html</code> rejects it. Use <code>@html(...)</code>
+for typed partials; <code>@include</code> remains available in <code>$tmpl</code>/<code>$veb.html</code>. <code>@html</code>
+resolves the path relative to the including template, with a fallback to the nearest
+<code>templates/</code> root, and is available in <code>$html</code> templates only. <code>@html</code> calls are
+line-based; a call spanning multiple lines is not supported. A nested <code>$html</code>/<code>$tmpl</code> call
+inside a template body (including <code>${...}</code>) is not supported: V does not parse a <code>$</code>
+intrinsic inside string interpolation, so the compiler reports it and asks for
+<code>@html</code>. <code>$tmpl</code> and <code>$veb.html</code> keep their untyped behavior; inside a <code>$tmpl</code> body use
+<code>@include</code>.</p>
+<p>An optional <code>?html.Html</code> is trusted when present and renders as an empty string when
+it is <code>none</code>, so <code>${layout.sidebar}</code> needs no <code>@if</code> guard. A <code>?string</code> is escaped, and
+a <code>none</code> of any type renders as an empty string.</p>
+<p><code>${...}</code> inside <code>&lt;script&gt;</code> or <code>&lt;style&gt;</code> is HTML-escaped, not JS/CSS-string-escaped,
+so do not use it to build a JS/CSS string literal. Interpolate an already-safe literal
+with <code>${html.raw(js_literal)}</code> (the value is trusted and emitted verbatim), or build
+the script/style outside the template. <code>html.Html</code> and <code>veb.RawHtml</code> are distinct
+trust types: <code>$veb.html</code> trusts only <code>veb.RawHtml</code>, so an <code>html.raw(...)</code> value passed
+to <code>$veb.html</code> is escaped; convert explicitly when mixing the two primitives.</p>
 <h3 id="$env"><code>$env</code> <a href="conditional-compilation.html#$env" class="header-anchor" aria-hidden="true">#</a></h3>
 <div class="language-v">module main
 
@@ -1701,7 +1817,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9236"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9253"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1716,9 +1832,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-15T22:07:12.000Z">Last updated:
-                                        2026-12-15 22:07:12, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/3f00edacf8ba2280aa3c33af9d70fb6a4b8fa36c">3f00eda</a></time>
+                                    <time datetime="2026-12-16T07:47:57.000Z">Last updated:
+                                        2026-12-16 07:47:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/ca8b37eeb3ce25ea5fd2c2500a7de2bb0874d88d">ca8b37e</a></time>
                                 </div>
                             </div>
 

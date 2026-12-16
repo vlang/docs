@@ -734,6 +734,9 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1003,6 +1006,15 @@ can verify it.</p>
 <p>If you suspect your program does violate memory-safety, you have a head start on
 finding the cause: look at the <code>unsafe</code> blocks (and how they interact with
 surrounding code).</p>
+<h2 id="checked-unsafe-mode">Checked unsafe mode <a href="memory-unsafe-code.html#checked-unsafe-mode" class="header-anchor" aria-hidden="true">#</a></h2>
+<p><code>v -checked-unsafe ...</code> keeps the runtime bounds checks that <code>unsafe</code> blocks and
+<code>@[direct_array_access]</code> functions normally skip. Array, fixed array and string
+indexing inside <code>unsafe</code> still validates its index, so an out-of-bounds access
+panics instead of reading or writing adjacent memory. The mode is off by
+default, changes no semantics of valid accesses, and is meant for tests, fuzzing
+and hardening builds. It composes with <code>-gc none</code> and with sanitizer flags
+(<code>-cflags -fsanitize=address</code>), overrides <code>-no-bounds-checking</code>, and does not
+affect <code>C.</code> calls, which stay outside V's bounds information.</p>
 <blockquote class="tip">
 <p>[!NOTE]
 This is work in progress.</p>
@@ -1013,7 +1025,7 @@ This is work in progress.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10214"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10419"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1028,9 +1040,9 @@ This is work in progress.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T07:51:56.000Z">Last updated:
-                                        2026-12-14 07:51:56, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4f0af06c036409746f8a35be0038f2bb30d47362">4f0af06</a></time>
+                                    <time datetime="2026-12-16T07:47:57.000Z">Last updated:
+                                        2026-12-16 07:47:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/ca8b37eeb3ce25ea5fd2c2500a7de2bb0874d88d">ca8b37e</a></time>
                                 </div>
                             </div>
 
@@ -1056,6 +1068,14 @@ This is work in progress.</p>
                 <div class="aside">
                     <div class="aside-content">
                         <div class="aside-container">
+                            <div class="title">On this page</div>
+                            <nav>
+                                <ul>
+                                    <li class="active">
+                                        <a href="#checked-unsafe-mode">Checked unsafe mode</a>
+                                    </li>
+                                </ul>
+                            </nav>
                         </div>
                         <div class="aside-footer"></div>
                     </div>

@@ -734,6 +734,9 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1356,8 +1359,8 @@ for i, name in names {
 </div>
 <p>The <code>for value in arr</code> form is used for going through elements of an array.
 If an index is required, an alternative form <code>for index, value in arr</code> can be used.</p>
-<p>Note that the value is read-only.
-If you need to modify the array while looping, you need to declare the element as mutable:</p>
+<p>The loop value is read-only by default. To modify elements while looping, declare both the
+array and the loop value as mutable. A slice used directly in <code>for mut</code> follows the same rule.</p>
 <div class="language-v">mut numbers := [0, 1, 2]
 for mut num in numbers {
     num++
@@ -1685,12 +1688,13 @@ need to defer a statement to execute right at the function end (like the above),
 if you are inside an inner scope (deep inside an <code>if</code> or <code>for</code>).</p>
 <p>For these more rare cases, you can use: <code>defer(fn) {}</code> instead of just <code>defer {}</code>.</p>
 <h3 id="recovering-from-panics">Recovering from panics <a href="statements-&-expressions.html#recovering-from-panics" class="header-anchor" aria-hidden="true">#</a></h3>
-<p>In a program that calls <code>recover()</code>, a panic runs the pending <code>defer</code> blocks of
-every function on the stack, newest first. Calling <code>recover()</code> directly in one
-of these blocks stops the panic, and returns its message. The function that
-deferred the block then runs its other deferred blocks, and returns normally,
-with the zero value of its result type. <code>recover()</code> itself works like <code>recover</code>
-in Go.</p>
+<p>On supported C backend targets (the default), in a program that calls
+<code>recover()</code>, a panic runs the pending <code>defer</code> blocks of every function on the
+stack, newest first. Calling <code>recover()</code> directly in one of these blocks stops
+the panic, and returns its message. The function that deferred the block then
+runs its other deferred blocks, and returns normally, with the zero value of its
+result type. This is how <code>recover</code> works in Go, except that Go runs the deferred
+calls of every panic.</p>
 <div class="language-v">fn parse_age(s string) int {
     defer {
         if msg := recover() {
@@ -1713,13 +1717,19 @@ fn main() {
 directly in a deferred block that runs because of the panic (for example, in a
 function that such a block calls). A block can also run cleanup code without
 calling <code>recover()</code> itself: the panic then goes on to the callers, and if
-nothing recovers it, the program prints the message and exits once all deferred
-blocks ran. Runtime errors that panic, like an array index out of range, can be
-recovered as well. Signals, like a segmentation fault, cannot.</p>
-<p>Any call to <code>recover()</code> that <code>main</code> can reach counts, even one in a branch that
-is never taken. With <code>-no-skip-unused</code>, such a call in a function that nothing calls
-counts too. In a program without one, a panic runs no deferred blocks: the
-program prints the message and exits.</p>
+nothing recovers it, the program prints the message and exits once all pending
+deferred blocks ran. Runtime errors that panic, like an array index out of range,
+can be recovered as well. Signals, like a segmentation fault, cannot.</p>
+<p>The compiler enables panic recovery if a function it keeps calls <code>recover()</code>
+or takes <code>recover</code> as a function value. The code need never run. For example,
+a call in a branch that is never taken still counts. The compiler keeps a
+function if the program calls it, takes it as a function value, or marks it
+with <code>@[markused]</code>.</p>
+<p>With <code>-no-skip-unused</code>, the compiler keeps every function. The module cache,
+enabled by default on supported targets, can also make a call to <code>recover()</code>
+in an unused function of an imported module count. Use <code>-nocache</code> to disable
+the cache. When panic recovery is disabled, a panic prints the message and
+exits without running deferred blocks.</p>
 <h2 id="goto">Goto <a href="statements-&-expressions.html#goto" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>V allows unconditionally jumping to a label with <code>goto</code>. The label name must be contained
 within the same function as the <code>goto</code> statement. A program may <code>goto</code> a label outside
@@ -1746,7 +1756,7 @@ a nested loop, and those do not risk violating memory-safety.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2530"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2548"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1761,9 +1771,9 @@ a nested loop, and those do not risk violating memory-safety.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T10:53:39.000Z">Last updated:
-                                        2026-12-14 10:53:39, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/716c77f04ca9384a6850ae2e7f6aa828134c0489">716c77f</a></time>
+                                    <time datetime="2026-12-16T07:47:57.000Z">Last updated:
+                                        2026-12-16 07:47:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/ca8b37eeb3ce25ea5fd2c2500a7de2bb0874d88d">ca8b37e</a></time>
                                 </div>
                             </div>
 

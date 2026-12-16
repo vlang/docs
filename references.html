@@ -734,6 +734,9 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -959,6 +962,11 @@
                     <div class="content-container">
                         <main class="v-doc">
                             <h1 class="main">References</h1>
+<p>An unsafe cast such as <code>&amp;[]u8(bytes)</code> takes the address of an addressable dynamic
+array's header, including when the array is declared through a type alias. Appending
+to that array updates the header seen through the reference. If the operand produces
+a temporary array value, such as an <code>if</code> or <code>match</code> expression, the cast allocates a
+separate header that can outlive the cast.</p>
 <p>Pointers to concrete values can be passed to optional interface parameters when their types
 implement the interface. The option contains an interface value referring to the original object.
 Additional pointer layers, such as <code>&amp;&amp;Record</code>, must be dereferenced before passing the object.
@@ -1045,7 +1053,7 @@ For example, a generic tree structure definition would look like this:</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4479"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4505"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1060,9 +1068,9 @@ For example, a generic tree structure definition would look like this:</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-14T19:53:29.000Z">Last updated:
-                                        2026-12-14 19:53:29, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/7b95fa1953f4fb9b75aab4d63ae6f4bc8825e024">7b95fa1</a></time>
+                                    <time datetime="2026-12-16T07:47:57.000Z">Last updated:
+                                        2026-12-16 07:47:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/ca8b37eeb3ce25ea5fd2c2500a7de2bb0874d88d">ca8b37e</a></time>
                                 </div>
                             </div>
 
