@@ -585,6 +585,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -595,6 +598,17 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#using-the-sqlite-vpm-package"> Using the sqlite VPM package</a>
+                    </div>
+                    </div>
+                    </div>
+                    <div class="nav-group">
+                    <div class="nav-entry is-group-header">
+                    <a class="nav-entry-link" href="dependency-injection.html">Dependency Injection</a>
+
+                    </div>
+                    <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="dependency-injection.html#request-scopes-and-veb"> Request scopes and veb</a>
                     </div>
                     </div>
                     </div>
@@ -1070,6 +1084,7 @@ match color {
 println(int(color)) // prints 1
 </div>
 <p>The enum type can be any integer type, but can be omitted, if it is <code>int</code>: <code>enum Color {</code>.
+An enum backed by <code>u64</code> can use unsigned constant expressions such as <code>u64(1) &lt;&lt; 63</code>.
 When a struct field expects an enum, its value can use the short <code>.field</code> form, including
 inside parentheses in a collapsed struct call argument.</p>
 <p>An unqualified enum name or alias in a struct field's default resolves in the struct's module.
@@ -1226,6 +1241,9 @@ local variable:</p>
 <p>You can see the complete
 <a href="https://github.com/vlang/v/tree/master/examples/function_types.v">example here</a>.</p>
 <h2 id="interfaces">Interfaces <a href="type-declarations.html#interfaces" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>An array boxed in an interface retains aliases in its element type. If <code>type Number = int</code>,
+a boxed <code>[]Number</code> satisfies <code>value is []Number</code> and the corresponding <code>match</code> branch.
+This also applies to nested arrays and fixed-size arrays.</p>
 <p>A mutable interface alias can use <code>mut value as OtherInterface</code> when its source is mutable.
 A narrowed interface value can be cast for an immediate scalar getter that only reads fields.
 Type tests joined by <code>||</code> do not narrow the value in the true branch; they do not require <code>mut</code>
@@ -1486,7 +1504,8 @@ fn main() {
 }
 </div>
 <h3 id="embedded-interface">Embedded interface <a href="type-declarations.html#embedded-interface" class="header-anchor" aria-hidden="true">#</a></h3>
-<p>Interfaces support embedding, just like structs:</p>
+<p>Interfaces support embedding, just like structs. When embedded interfaces declare a method
+with the same name, their signatures must match:</p>
 <div class="language-v">pub interface Reader {
 mut:
     read(mut buf []u8) ?int
@@ -1532,6 +1551,9 @@ println(sum)
 </div>
 <p>The built-in method <code>type_name</code> returns the name of the currently held
 type.</p>
+<p>When a sum declares both an alias and its base type as variants, <code>is</code> distinguishes them,
+just as <code>match</code> and <code>type_name()</code> do. For example, if <code>type Version = string</code> and
+<code>type Value = Version | string</code>, a <code>Value('plain')</code> does not satisfy <code>value is Version</code>.</p>
 <p>You can construct a sum directly from a function when exactly one of its function alias
 variants has the same signature. If multiple aliases share the signature, cast the
 function to the intended alias first. After narrowing the sum to a function variant,
@@ -1650,6 +1672,8 @@ fn main() {
 </div>
 <p><code>as</code> will panic if <code>w</code> doesn't hold a <code>Mars</code> instance.
 A safer way is to use a smart cast.</p>
+<p><code>as</code> does not dereference an ordinary struct pointer. Use <code>*p</code> to read a value from <code>p &amp;T</code>;
+<code>p as T</code> is rejected when <code>T</code> is an ordinary struct.</p>
 <h3 id="smart-casting">Smart casting <a href="type-declarations.html#smart-casting" class="header-anchor" aria-hidden="true">#</a></h3>
 <div class="language-v">if w is Mars {
     assert typeof(w).name == 'Mars'
@@ -1867,6 +1891,9 @@ fn main() {
 </div>
 <p>An Option stores either a value or <code>none</code>. It has no error field and cannot carry an error as
 its failure state. A Result stores either a value or an <code>IError</code>.
+Compare an Option with <code>none</code> before unwrapping it. For example, <code>value() == none</code> checks an
+optional return value. In <code>value()? == none</code>, the <code>?</code> has already unwrapped the value, so the
+comparison is invalid.
 An <code>IError</code> may still be an ordinary Option payload, for example <code>?IError</code>.
 A concrete value implementing <code>IError</code> is also a successful Result payload when it is assignable
 to the declared payload type, including <code>!IError</code> and compatible interfaces. Otherwise, returning
@@ -1981,7 +2008,9 @@ if resp := http.get('https://google.com') {
 <h2 id="custom-error-types">Custom error types <a href="type-declarations.html#custom-error-types" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>V gives you the ability to define custom error types through the <code>IError</code> interface.
 The interface requires two methods: <code>msg() string</code> and <code>code() int</code>. Every type that
-implements these methods can be used as an error.</p>
+implements these methods can be used as an error.
+This includes type aliases and enums with these methods; conversion to <code>IError</code> preserves
+their method dispatch and concrete type.</p>
 <p>When defining a custom error type it is recommended to embed the builtin <code>Error</code> default
 implementation. This provides an empty default implementation for both required methods,
 so you only have to implement what you really need, and may provide additional utility
@@ -2013,6 +2042,9 @@ is inferred from the callback.</p>
 <p>Cross-module privacy violations that do not depend on type parameters are diagnosed even
 in the program's unused generic functions and methods. Accesses that depend on type parameters
 are checked in concrete instances.</p>
+<p>Before instantiation, generic declarations check the number of explicit return values and
+compare simple values of known type with the declared concrete return type. Checks that
+depend on a type argument or on selection by <code>$if</code> or <code>$for</code> are deferred to instantiation.</p>
 <p>Generic method calls retain the declaring modules of their type arguments when selecting
 the concrete method, including methods returning Result or Option values.
 Unwrapping those values with <code>or</code> preserves the caller's type even when the generic function's
@@ -2074,7 +2106,8 @@ method is promoted from an embedded struct; the value binds that embedded receiv
 <p>Editor hover and definition queries resolve generic type parameters within their declaration.
 A later declaration using a module type with the same name resolves to that module type.</p>
 <p>Generic calls keep the identity of caller types even when an imported module declares a type
-with the same short name.
+with the same short name. This includes imported interfaces: a program's <code>Connection</code> struct
+remains the table type in ORM queries even though <code>orm</code> declares a <code>Connection</code> interface.
 This also applies to iteration over a generic struct's <code>[]T</code> field: each loop variable
 keeps the concrete element type, including aliases, enums, interfaces, module names,
 and pointer modifiers.
@@ -2257,7 +2290,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5038"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5066"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2272,9 +2305,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-16T11:27:04.000Z">Last updated:
-                                        2026-12-16 11:27:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/19bbc4055201a076c0c584c9ed542b38e1ffd500">19bbc40</a></time>
+                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
+                                        2026-12-17 01:12:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
                                 </div>
                             </div>
 

@@ -585,6 +585,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -595,6 +598,17 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#using-the-sqlite-vpm-package"> Using the sqlite VPM package</a>
+                    </div>
+                    </div>
+                    </div>
+                    <div class="nav-group">
+                    <div class="nav-entry is-group-header">
+                    <a class="nav-entry-link" href="dependency-injection.html">Dependency Injection</a>
+
+                    </div>
+                    <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="dependency-injection.html#request-scopes-and-veb"> Request scopes and veb</a>
                     </div>
                     </div>
                     </div>
@@ -1141,6 +1155,22 @@ sql db {
 }!
 </div>
 <p>For more examples and the docs, see <a href="https://github.com/vlang/v/tree/master/vlib/orm">vlib/orm</a>.</p>
+<h2 id="checking-orm-code-against-a-database-schema">Checking ORM code against a database schema <a href="orm.html#checking-orm-code-against-a-database-schema" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>The compiler checks <code>sql db { ... }</code> statements against the V structs they name. To
+also check them against the database itself, pass a schema snapshot with
+<code>-orm-schema</code>:</p>
+<pre><code class="language-sh">v orm dump --sqlite mydb.sqlite -o orm-schema.txt
+v -orm-schema orm-schema.txt app.v
+</code></pre>
+<p><code>v orm dump</code> reads the tables, columns, nullability and keys of a SQLite
+database. The <code>db.pg</code> and <code>db.mysql</code> drivers expose the same <code>schema_snapshot()</code>
+method, so a short program can dump their schemas too.</p>
+<p>With <code>-orm-schema</code>, the compiler reports a table or column that the model uses
+but the database does not have, and warns when a nullable column maps to a
+non-option field (its NULL value is silently dropped) or when a column type does
+not match the V field type. <code>v orm check --sqlite mydb.sqlite -check app.v</code>
+dumps the schema and runs the compiler in one step. Keep the snapshot in the
+repository and refresh it when migrations change.</p>
 <h2 id="troubleshooting-compilation-problems-with-sqlite">Troubleshooting compilation problems with SQLite <a href="orm.html#troubleshooting-compilation-problems-with-sqlite" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>On <strong>any platform</strong> (Windows, Linux, macOS), you can run:</p>
 <p><code>v vlib/db/sqlite/install_thirdparty_sqlite.vsh</code></p>
@@ -1192,7 +1222,7 @@ in addition to your own code.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7924"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7975"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1207,9 +1237,9 @@ in addition to your own code.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-16T11:27:04.000Z">Last updated:
-                                        2026-12-16 11:27:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/19bbc4055201a076c0c584c9ed542b38e1ffd500">19bbc40</a></time>
+                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
+                                        2026-12-17 01:12:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
                                 </div>
                             </div>
 
@@ -1223,9 +1253,9 @@ in addition to your own code.</p>
                                 </div>
 
                                 <div class="page next-page">
-                                    <a class="page-link" href="writing-documentation.html">
+                                    <a class="page-link" href="dependency-injection.html">
                                         <span class="desc">Next page</span>
-                                        <span class="title">Writing Documentation</span>
+                                        <span class="title">Dependency Injection</span>
                                     </a>
                                 </div>
                             </div>
@@ -1238,6 +1268,9 @@ in addition to your own code.</p>
                             <div class="title">On this page</div>
                             <nav>
                                 <ul>
+                                    <li class="active">
+                                        <a href="#checking-orm-code-against-a-database-schema">Checking ORM code against a database schema</a>
+                                    </li>
                                     <li class="active">
                                         <a href="#troubleshooting-compilation-problems-with-sqlite">Troubleshooting compilation problems with SQLite</a>
                                     </li>
@@ -1285,7 +1318,7 @@ in addition to your own code.</p>
             }
 
             if (event.key === "ArrowRight") {
-                window.open("writing-documentation.html", "_self")
+                window.open("dependency-injection.html", "_self")
             }
         })
 

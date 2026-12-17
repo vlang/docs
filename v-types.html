@@ -585,6 +585,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -595,6 +598,17 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#using-the-sqlite-vpm-package"> Using the sqlite VPM package</a>
+                    </div>
+                    </div>
+                    </div>
+                    <div class="nav-group">
+                    <div class="nav-entry is-group-header">
+                    <a class="nav-entry-link" href="dependency-injection.html">Dependency Injection</a>
+
+                    </div>
+                    <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="dependency-injection.html#request-scopes-and-veb"> Request scopes and veb</a>
                     </div>
                     </div>
                     </div>
@@ -1047,7 +1061,9 @@ voidptr // this one is mostly used for [C interoperability](#v-and-c)
 <p>[!NOTE]
 <code>int</code> is a platform-width signed integer: 64 bits on 64-bit targets and 32 bits on 32-bit
 targets. Use <code>i32</code> or <code>i64</code> when you need a fixed width.
-Integer literal casts to <code>int</code> are checked against the target platform's width.
+Integer literals inferred as <code>int</code> or cast to <code>int</code> must fit the target platform's width.
+For example, <code>n := 2147483648</code> is valid on a 64-bit target. On a 32-bit target, use
+<code>n := i64(2147483648)</code>.
 Native ARM64 builds use the same platform width for <code>int</code>, <code>min_int</code>, and <code>max_int</code>.
 <code>uint</code> has the same width and is unsigned.</p>
 </blockquote>
@@ -1822,6 +1838,9 @@ the string receiver: <code>s.bytes().all(|s| s.is_digit())</code> checks whether
 <li><code>a.insert(i, val)</code> inserts a new element <code>val</code> at index <code>i</code> and
 shifts all following elements to the right</li>
 <li><code>a.insert(i, [3, 4, 5])</code> inserts several elements</li>
+<li>On the C backend, <code>a.try_push(val)</code> appends one element and <code>a.try_insert(i, val)</code> inserts
+one element without growing the array. Both return <code>false</code> and leave the array unchanged
+if it is full or is a slice. Insertion also fails if <code>i</code> is outside <code>0</code> through <code>a.len</code>.</li>
 <li><code>a.prepend(val)</code> inserts a value at the beginning, equivalent to <code>a.insert(0, val)</code></li>
 <li><code>a.prepend(arr)</code> inserts elements of array <code>arr</code> at the beginning</li>
 <li><code>a.trim(new_len)</code> shortens the array to <code>new_len</code> elements. It panics for negative lengths
@@ -2129,7 +2148,13 @@ println(buf.bytestr()) // =&gt; hel
 Casting the map value itself with <code>voidptr(m)</code> is invalid, including inside <code>unsafe</code>.</p>
 <p>Methods and references on map iteration values address the stored element, including nested maps.
 Postfix updates to a mutable map value field, such as <code>m[key].level++</code>, update the stored
-entry and insert a zero value first when the key is absent. The key is evaluated once.</p>
+entry and insert a zero value first when the key is absent. The key is evaluated once.
+Internal map methods, such as <code>get</code>, are private and cannot be passed as function values.
+Use indexing (<code>m[key]</code>) and the public map operations to access entries.</p>
+<p>On the C backend, <code>m.try_put(key, value)</code> updates a mutable map without growing or rehashing
+its storage. Updating an existing entry succeeds even when the map is full. If a new entry
+would require growth or rehashing, it returns <code>false</code> and leaves the map unchanged.
+The map still clones new string keys.</p>
 <div class="language-v">mut m := map[string]int{} // a map with `string` keys and `int` values
 m['one'] = 1
 m['two'] = 2
@@ -2262,7 +2287,7 @@ foo['c'] = 99
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L936"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L942"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2277,9 +2302,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-16T11:27:04.000Z">Last updated:
-                                        2026-12-16 11:27:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/19bbc4055201a076c0c584c9ed542b38e1ffd500">19bbc40</a></time>
+                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
+                                        2026-12-17 01:12:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
                                 </div>
                             </div>
 

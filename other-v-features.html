@@ -585,6 +585,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -595,6 +598,17 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#using-the-sqlite-vpm-package"> Using the sqlite VPM package</a>
+                    </div>
+                    </div>
+                    </div>
+                    <div class="nav-group">
+                    <div class="nav-entry is-group-header">
+                    <a class="nav-entry-link" href="dependency-injection.html">Dependency Injection</a>
+
+                    </div>
+                    <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="dependency-injection.html#request-scopes-and-veb"> Request scopes and veb</a>
                     </div>
                     </div>
                     </div>
@@ -1055,6 +1069,10 @@ label; a newline inside a comment also separates the prefix, instruction, or lab
 Structured RISC-V assembly keeps destination-first operand order and lowers <code>[base]</code> and
 <code>[base + displacement]</code> to GNU memory operands. Floating-point registers such as <code>f1</code> retain
 their register names; quote a forward numeric label as <code>'1f'</code> to distinguish it from a register.</p>
+<p>The C backend also lowers structured assembly for <code>arm32</code>, <code>ppc64</code>, <code>ppc64le</code>, <code>s390x</code>,
+<code>loongarch64</code> and <code>sparc64</code>. Use the matching <code>-arch</code> target or guard the block with a
+compile-time condition such as <code>$if arm32 { ... }</code>. When the block targets another supported
+architecture, the diagnostic suggests the matching <code>-arch</code> option.</p>
 <p>The C backend also supports raw GNU assembly templates. In a <code>raw</code> block, V passes each
 double-quoted template string through unchanged and still checks the output, input, and clobber
 lists. Operands can use GNU's named form or V's <code>constraint (expression) as alias</code> form:</p>
@@ -1406,7 +1424,7 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13186"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13418"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1421,9 +1439,9 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-16T11:27:04.000Z">Last updated:
-                                        2026-12-16 11:27:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/19bbc4055201a076c0c584c9ed542b38e1ffd500">19bbc40</a></time>
+                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
+                                        2026-12-17 01:12:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
                                 </div>
                             </div>
 

@@ -585,6 +585,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -595,6 +598,17 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#using-the-sqlite-vpm-package"> Using the sqlite VPM package</a>
+                    </div>
+                    </div>
+                    </div>
+                    <div class="nav-group">
+                    <div class="nav-entry is-group-header">
+                    <a class="nav-entry-link" href="dependency-injection.html">Dependency Injection</a>
+
+                    </div>
+                    <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="dependency-injection.html#request-scopes-and-veb"> Request scopes and veb</a>
                     </div>
                     </div>
                     </div>
@@ -1035,6 +1049,8 @@
 <p>It's recommended to set up your editor, so that <code>v fmt -w</code> runs on every save.
 A vfmt run is usually pretty cheap (takes &lt;30ms).</p>
 <p>Always run <code>v fmt -w file.v</code> before pushing your code.</p>
+<p>Formatting checks accept both LF and CRLF line endings. When rewriting a file with
+consistent CRLF line endings, <code>v fmt -w</code> preserves that style.</p>
 <p>The formatter checks syntax without requiring the code to pass semantic checks.
 For example, it preserves closure captures and loop binder mutability while you edit
 incomplete code.</p>
@@ -1204,9 +1220,10 @@ you name:</p>
 v clean ./cmd/mytool    # one project folder
 v clean hello.v         # one source file
 </code></pre>
-<p>For a directory the executable is named after the directory, and for a <code>.v</code>
-file after the file, which is exactly what the compiler does, so <code>v clean .</code>
-after a <code>v .</code> build removes the binary that build left:</p>
+<p>For a directory, <code>v clean</code> looks for the directory name. For a <code>.v</code> file, it uses the
+file name without the extension. It does not look for a fallback <code>.out</code> suffix when
+a child directory shares the project name. For a typical <code>v .</code> build, run <code>v clean .</code>
+to remove the binary:</p>
 <pre><code class="language-shell">$ v clean .
 removed `/home/me/mytool/mytool`
 </code></pre>
@@ -1257,6 +1274,11 @@ v install --path &quot;$(v env VMODULES)&quot;
 <p><code>v env NAME</code> fails with an error naming the known settings if the name is not
 one of them. For a bug report, use <code>v doctor</code> instead: it also shows compiler
 versions, git state and C toolchain details.</p>
+<p>If the only C compiler errors are missing headers ending in <code>.h</code>, <code>.hh</code>, <code>.hpp</code> or <code>.hxx</code>,
+V prints a dependency hint
+instead of uploading an automatic C compiler bug report. Install the development files that
+provide the named headers or correct your C compiler's include path. The build still fails.
+Other C compilation errors continue through the usual diagnostic and reporting path.</p>
 <p>On Windows, V disables system loader dialogs for its child processes. A tool with a missing DLL
 can therefore fail without blocking commands such as <code>v doctor</code> on a popup. The tool's exit status
 is still reported normally; install or repair its dependencies to make it usable.</p>
@@ -1383,7 +1405,7 @@ code; use a matched benchmark to verify performance changes.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8154"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8337"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1398,9 +1420,9 @@ code; use a matched benchmark to verify performance changes.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-16T11:27:04.000Z">Last updated:
-                                        2026-12-16 11:27:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/19bbc4055201a076c0c584c9ed542b38e1ffd500">19bbc40</a></time>
+                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
+                                        2026-12-17 01:12:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
                                 </div>
                             </div>
 

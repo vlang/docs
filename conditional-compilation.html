@@ -585,6 +585,9 @@
                     </div>
                     <div class="nav-group-body">
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -595,6 +598,17 @@
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#using-the-sqlite-vpm-package"> Using the sqlite VPM package</a>
+                    </div>
+                    </div>
+                    </div>
+                    <div class="nav-group">
+                    <div class="nav-entry is-group-header">
+                    <a class="nav-entry-link" href="dependency-injection.html">Dependency Injection</a>
+
+                    </div>
+                    <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="dependency-injection.html#request-scopes-and-veb"> Request scopes and veb</a>
                     </div>
                     </div>
                     </div>
@@ -1256,6 +1270,9 @@ Integer-to-enum cast warnings require every member's
 numeric value to be known to V; they are omitted for enums containing C-derived members.</p>
 <h3 id=".attributes"><h4 id="comptime-attrs">.attributes</h4> <a href="#.attributes" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>You can read <a href="structs.html">Struct</a> attributes.</p>
+<p>A nested <code>$for attr in field.attributes</code> iterates only the current field's attributes.
+Generic calls inside an attribute <code>$if</code> branch are instantiated only for matching attributes.
+Fields without attributes do not instantiate calls in that loop.</p>
 <div class="language-v">@[COLOR]
 struct Foo {
     a int
@@ -1559,6 +1576,8 @@ Passing it as a call argument consumes the value, even when the call has an <cod
 be embedded via <code>$tmpl('path/to/template.txt')</code>:
 the path can also come from a compile-time string expression like concatenation,
 <code>os.path_separator</code>, or <code>os.join_path(...)</code>.</p>
+<p>Inside a template interpolation, braces in string and rune literals are part of the literal.
+For example, <code>${'abc'.contains_u8(`{`)}</code> renders <code>false</code>.</p>
 <div class="language-v">fn build() string {
     name := 'Peter'
     age := 25
@@ -1602,7 +1621,7 @@ with <code>html.raw(...)</code>:</p>
 <div class="language-v">import x.templating.html
 
 fn render(name string) html.Html {
-    return $html('page.html')
+    return $html('page.html', name)
 }
 
 fn main() {
@@ -1610,7 +1629,8 @@ fn main() {
 }
 </div>
 <p>page.html:</p>
-<pre><code class="language-html">&lt;h1&gt;${name}&lt;/h1&gt;
+<pre><code class="language-html">@params name string
+&lt;h1&gt;${name}&lt;/h1&gt;
 </code></pre>
 <p>output:</p>
 <pre><code class="language-html">&lt;h1&gt;&amp;lt;b&amp;gt;&lt;/h1&gt;
@@ -1647,10 +1667,12 @@ it. <code>$tmpl</code> keeps its raw semantics.
 <code>x.templating.html</code> and <code>encoding.html</code> both bind the default alias <code>html</code>; import
 one of them with <code>as</code> when a file needs both.</p>
 <h3 id="typed-templates-@params-and-@html">Typed templates: <code>@params</code> and <code>@html</code> <a href="conditional-compilation.html#typed-templates-@params-and-@html" class="header-anchor" aria-hidden="true">#</a></h3>
-<p>An <code>$html</code> template whose first non-comment, non-blank line is <code>@params</code> becomes a function.
-The line declares the parameter list and is not rendered. Only one <code>@params</code> line is
-allowed; a second one is a compile-time error. A leading HTML comment may precede it;
-a trailing <code>//</code> comment on the <code>@params</code> line is ignored:</p>
+<p>Every <code>$html</code> template becomes a function. An <code>$html</code> template whose first non-comment,
+non-blank line is <code>@params</code> declares its parameter list; without <code>@params</code> the template
+is a zero-argument function and cannot see the caller's locals. Passing arguments to a
+template without <code>@params</code> is a compile-time error. The <code>@params</code> line is not rendered.
+Only one <code>@params</code> line is allowed; a second one is a compile-time error. A leading HTML
+comment may precede it; a trailing <code>//</code> comment on the <code>@params</code> line is ignored:</p>
 <pre><code class="language-html">@params name string, count int
 &lt;h1&gt;${name}&lt;/h1&gt;&lt;p&gt;${count}&lt;/p&gt;
 </code></pre>
@@ -1659,7 +1681,7 @@ a trailing <code>//</code> comment on the <code>@params</code> line is ignored:<
 out := $html('page.html', '&lt;b&gt;', 3)
 // &lt;h1&gt;&amp;lt;b&amp;gt;&lt;/h1&gt;&lt;p&gt;3&lt;/p&gt;
 </div>
-<p>A typed <code>$html</code> template is emitted as a private function once per calling
+<p>A <code>$html</code> template is emitted as a private function once per calling
 file, so calling it several times does not duplicate code. The parameters use
 ordinary V syntax on a single line, including a trailing <code>@[params]</code> struct for
 named slots. Multi-line <code>@params</code> declarations and <code>/* ... */</code> block comments are
@@ -1687,9 +1709,10 @@ $html('layout.html', page, title: page.title, content: html.raw('&lt;b&gt;body&l
 @end
 &lt;/ul&gt;
 </code></pre>
-<p><code>card.html</code> must declare <code>@params</code>. <code>$html</code> has no <code>@include</code>: that directive is a
-textual paste that reads the caller's locals, so <code>$html</code> rejects it. Use <code>@html(...)</code>
-for typed partials; <code>@include</code> remains available in <code>$tmpl</code>/<code>$veb.html</code>. <code>@html</code>
+<p>A partial without <code>@params</code> is called with no arguments; to pass arguments it must
+declare <code>@params</code>. <code>$html</code> has no <code>@include</code>: that directive is a textual paste that
+reads the caller's locals, so <code>$html</code> rejects it. Use <code>@html(...)</code> for typed partials;
+<code>@include</code> remains available in <code>$tmpl</code>/<code>$veb.html</code>. <code>@html</code>
 resolves the path relative to the including template, with a fallback to the nearest
 <code>templates/</code> root, and is available in <code>$html</code> templates only. <code>@html</code> calls are
 line-based; a call spanning multiple lines is not supported. A nested <code>$html</code>/<code>$tmpl</code> call
@@ -1716,7 +1739,9 @@ fn main() {
 </div>
 <p>V can bring in values at compile time from environment variables.
 <code>$env('ENV_VAR')</code> can also be used in top-level <code>#flag</code> and <code>#include</code> statements:
-<code>#flag linux -I $env('JAVA_HOME')/include</code>.</p>
+<code>#flag linux -I $env('JAVA_HOME')/include</code>.
+In a <code>#flag</code>, spaces in an environment value stay within one compiler argument.
+V expands each <code>$env</code> in the directive once, including inside a quoted path.</p>
 <h3 id="$d"><code>$d</code> <a href="conditional-compilation.html#$d" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>V can bring in values at compile time from <code>-d ident=value</code> flag defines, passed on
 the command line to the compiler. You can also pass <code>-d ident</code>, which will have the
@@ -1882,7 +1907,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9943"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10152"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1897,9 +1922,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-16T11:27:04.000Z">Last updated:
-                                        2026-12-16 11:27:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/19bbc4055201a076c0c584c9ed542b38e1ffd500">19bbc40</a></time>
+                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
+                                        2026-12-17 01:12:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
                                 </div>
                             </div>
 
