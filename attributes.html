@@ -708,7 +708,7 @@
                         <a class="nav-entry-link" href="metaprogramming.html#explicit-compile-time-expressions"> Explicit compile-time expressions</a>
                     </div>
                     <div class="nav-entry">
-                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-function-attributes"> Compile-time function attributes</a>
+                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-functions"> Compile-time functions</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="metaprogramming.html#conditional-and-short-circuit-evaluation"> Conditional and short-circuit evaluation</a>
@@ -1064,6 +1064,7 @@ function declarator, so definitions compile with GCC and Clang. When supported b
 these hooks run before <code>main</code> and after it returns. They must not depend on V's runtime being
 initialized. Both are builtin attributes and require no user-defined attribute schema.
 MSVC ignores these attributes.</p>
+<p>A flag enum's <code>all(mask)</code> evaluates the mask once and checks that every bit of the mask is set.</p>
 <div class="language-v">// @[flag] enables Enum types to be used as bitfields
 
 @[flag]
@@ -1205,16 +1206,6 @@ fn inlined_function() {
 fn function() {
 }
 
-// Calls to this function in enum expressions can be evaluated at compile time,
-// when all call arguments are compile-time constants. Integer parameters, casts, and
-// return values use their declared integer widths. Unsigned u64 shifts and division retain
-// their high bits. Calls in const initializers also run at compile time,
-// including ordinary control flow and composite results.
-@[comptime]
-fn make_mask(value u32, shift u32) u32 {
-    return value &lt;&lt; shift
-}
-
 // This function will NOT return to its callers.
 // Such functions can be used at the end of or blocks,
 // just like exit/1 or panic/1. Such functions can not
@@ -1328,15 +1319,15 @@ fn g() {
 fn main() {
 }
 </div>
-<p>See <a href="metaprogramming.html#compile-time-function-attributes">Compile-time function attributes</a> for <code>@[comptime]</code>
-examples.</p>
+<p>See <a href="metaprogramming.html#compile-time-functions">Compile-time functions</a> for functions declared with
+<code>comptime fn</code>.</p>
 
                         </main>
                         <footer>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9190"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9202"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1351,9 +1342,9 @@ examples.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T09:22:34.000Z">Last updated:
-                                        2026-12-17 09:22:34, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/114c818b725ecd5bd66d8ed104749857e51d7bb9">114c818</a></time>
+                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
+                                        2026-12-17 16:18:54, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
                                 </div>
                             </div>
 

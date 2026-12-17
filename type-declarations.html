@@ -708,7 +708,7 @@
                         <a class="nav-entry-link" href="metaprogramming.html#explicit-compile-time-expressions"> Explicit compile-time expressions</a>
                     </div>
                     <div class="nav-entry">
-                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-function-attributes"> Compile-time function attributes</a>
+                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-functions"> Compile-time functions</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="metaprogramming.html#conditional-and-short-circuit-evaluation"> Conditional and short-circuit evaluation</a>
@@ -1134,7 +1134,9 @@ println('Grocery IDs: ${g1}, ${g2}, ${g3}')
     }
 }
 </div>
-<p>Operations are not allowed on enum variables; they must be explicitly cast to <code>int</code>.</p>
+<p>Operations are not allowed on enum variables; they must be explicitly cast to <code>int</code>.
+String conversion uses the member name when one exists. A plain enum value with no
+matching member is formatted as a signed integer.</p>
 <p>Enums can have methods, just like structs.</p>
 <div class="language-v">enum Cycle {
     one
@@ -1829,6 +1831,8 @@ represent a value, or an error returned from a function.</p>
 <p>Compare an option with <code>none</code> before unwrapping it: <code>value == none</code> or <code>value != none</code>.
 After <code>call()?</code>, the expression has the payload type, so an expression such as
 <code>call()? == none</code> is a type error when the payload is not itself an option.</p>
+<p>An option array initializer with fields, such as <code>?[]int{len: 2, init: 3}</code>,
+creates a present array. The empty option initializer <code>?[]int{}</code> creates <code>none</code>.</p>
 <div class="language-v">struct User {
     id   int
     name string
@@ -2290,7 +2294,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5075"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5082"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2305,9 +2309,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T09:22:34.000Z">Last updated:
-                                        2026-12-17 09:22:34, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/114c818b725ecd5bd66d8ed104749857e51d7bb9">114c818</a></time>
+                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
+                                        2026-12-17 16:18:54, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
                                 </div>
                             </div>
 

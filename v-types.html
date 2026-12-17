@@ -708,7 +708,7 @@
                         <a class="nav-entry-link" href="metaprogramming.html#explicit-compile-time-expressions"> Explicit compile-time expressions</a>
                     </div>
                     <div class="nav-entry">
-                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-function-attributes"> Compile-time function attributes</a>
+                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-functions"> Compile-time functions</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="metaprogramming.html#conditional-and-short-circuit-evaluation"> Conditional and short-circuit evaluation</a>
@@ -1070,7 +1070,9 @@ Native ARM64 builds use the same platform width for <code>int</code>, <code>min_
 <p><code>isize</code> and <code>usize</code> are deprecated. Replace <code>isize</code> with <code>int</code> and <code>usize</code> with <code>uint</code>.
 Use <code>uint</code> for pointer addresses and C <code>size_t</code> values to preserve
 the full unsigned range. Existing spellings still compile with deprecation warnings.
-Pointer subtraction returns <code>int</code>, including in translated C code.</p>
+Pointer subtraction returns <code>int</code>, including in translated C code.
+An unsafe <code>bool(value)</code> cast from a machine-sized integer yields <code>false</code> for zero
+and <code>true</code> for every other value.</p>
 <h2 id="128-bit-integers">128-bit integers <a href="v-types.html#128-bit-integers" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>The native ARM64 backend compares <code>i128</code> and <code>u128</code> using both 64-bit limbs.
 Signed ordering uses the high limb's sign; equality compares every bit.
@@ -2050,6 +2052,7 @@ You can only modify their elements in place.</p>
 <p>Assigning a fixed size array to a new variable copies its elements. For example, given an
 immutable <code>a</code> of type <code>[4]u16</code>, you can change <code>b[0]</code> after <code>mut b := a</code> without changing <code>a[0]</code>.
 Elements that contain references can still share the data they point to.</p>
+<p>A type alias for a fixed size array accepts the same <code>init:</code> field as the underlying type.</p>
 <p>Iteration preserves the complete element type, including pointers to generic structs.
 For example, iterating over <code>[2]&amp;Box[string]</code> yields <code>&amp;Box[string]</code> values.</p>
 <p>However, access to the elements of fixed size arrays is more efficient,
@@ -2072,6 +2075,7 @@ anums := fnums[..] // same as `anums := fnums[0..fnums.len]`
 println(anums) // =&gt; [1, 10, 100]
 println(typeof(anums).name) // =&gt; []int
 </div>
+<p>You can also index the value directly where a function returns a fixed size array.</p>
 <p>Whole fixed size arrays and their ranges can be passed to mutable array parameters.
 These arguments borrow the original elements, so writes through either the array parameter
 or another alias are immediately visible through both. Returned or stored views keep sharing
@@ -2302,9 +2306,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T09:22:34.000Z">Last updated:
-                                        2026-12-17 09:22:34, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/114c818b725ecd5bd66d8ed104749857e51d7bb9">114c818</a></time>
+                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
+                                        2026-12-17 16:18:54, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
                                 </div>
                             </div>
 

@@ -708,7 +708,7 @@
                         <a class="nav-entry-link" href="metaprogramming.html#explicit-compile-time-expressions"> Explicit compile-time expressions</a>
                     </div>
                     <div class="nav-entry">
-                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-function-attributes"> Compile-time function attributes</a>
+                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-functions"> Compile-time functions</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="metaprogramming.html#conditional-and-short-circuit-evaluation"> Conditional and short-circuit evaluation</a>
@@ -1266,11 +1266,11 @@ This also applies to copied members and implicit successors. The source enum may
 after an enum that copies its members. An explicit initializer with a value known to V restores
 compile-time evaluation for that member and its successors.
 Symbolic arithmetic preserves integer storage widths and V operator grouping, including logical
-right shifts and zero results for negative or out-of-range shift counts. Powers and <code>@[comptime]</code>
-function calls in enum initializers must be evaluable by V at compile time; they cannot depend on
+right shifts and zero results for negative or out-of-range shift counts. Powers and <code>comptime fn</code>
+calls in enum initializers must be evaluable by V at compile time; they cannot depend on
 C constants. Known calls are evaluated even when used beside a C constant in symbolic arithmetic.
-These helpers use <a href="https://github.com/vlang/v/blob/master/doc/meta.md#functions-marked-comptime">compile-time execution</a>, so their bodies can
-use ordinary control flow. Imported helpers resolve their constants and types in their
+These helpers use <a href="https://github.com/vlang/v/blob/master/doc/meta.md#functions-declared-with-comptime-fn">compile-time execution</a>, so their
+bodies can use ordinary control flow. Imported helpers resolve their constants and types in their
 declaration file and module; their arguments are evaluated in the calling enum's context.
 Integer-to-enum cast warnings require every member's
 numeric value to be known to V; they are omitted for enums containing C-derived members.</p>
@@ -1623,10 +1623,12 @@ numbers: [1, 2, 3]
 <p>See more <a href="https://github.com/vlang/v/blob/master/vlib/v/TEMPLATES.md">details</a></p>
 <h3 id="$html-for-escaped-html-templates"><code>$html</code> for escaped HTML templates <a href="conditional-compilation.html#$html-for-escaped-html-templates" class="header-anchor" aria-hidden="true">#</a></h3>
 <p><code>$html('path/to/template.html')</code> renders a template and returns a trusted
-<code>html.Html</code> value (a <code>string</code> alias). <code>${expr}</code> interpolations are HTML-escaped.
-<code>$html</code> has one value syntax: <code>@{expr}</code> is veb's spelling and is rejected with a
-diagnostic — write <code>${expr}</code> instead. To emit trusted markup, mark it explicitly
-with <code>html.raw(...)</code>:</p>
+<code>html.Html</code> value. <code>Html</code> is a nominal struct, not a <code>string</code> alias: a plain <code>string</code>
+cannot be passed where <code>html.Html</code> is expected. Use <code>h.str()</code> to get the underlying
+string, and <code>html.raw(s)</code> to construct a trusted value. <code>${expr}</code> interpolations are
+HTML-escaped. <code>$html</code> has one value syntax: <code>@{expr}</code> is veb's spelling and is
+rejected with a diagnostic — write <code>${expr}</code> instead. To emit trusted markup, mark it
+explicitly with <code>html.raw(...)</code>:</p>
 <div class="language-v">import x.templating.html
 
 fn render(name string) html.Html {
@@ -1916,7 +1918,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10186"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10189"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1931,9 +1933,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T09:22:34.000Z">Last updated:
-                                        2026-12-17 09:22:34, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/114c818b725ecd5bd66d8ed104749857e51d7bb9">114c818</a></time>
+                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
+                                        2026-12-17 16:18:54, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
                                 </div>
                             </div>
 

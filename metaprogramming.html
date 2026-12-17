@@ -708,7 +708,7 @@
                         <a class="nav-entry-link" href="metaprogramming.html#explicit-compile-time-expressions"> Explicit compile-time expressions</a>
                     </div>
                     <div class="nav-entry">
-                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-function-attributes"> Compile-time function attributes</a>
+                        <a class="nav-entry-link" href="metaprogramming.html#compile-time-functions"> Compile-time functions</a>
                     </div>
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="metaprogramming.html#conditional-and-short-circuit-evaluation"> Conditional and short-circuit evaluation</a>
@@ -1042,12 +1042,13 @@
                         <main class="v-doc">
                             <h1 class="main">Metaprogramming</h1>
 <p>V can execute ordinary V code during compilation to prepare constants, generate lookup tables,
-and validate data. Use <code>$comptime(expression)</code> to require evaluation at compile time.
+and validate data. Use <code>$name(args)</code> to call a function at compile time, or
+<code>$comptime(expression)</code> to evaluate any other expression at compile time.
 The compiler embeds the resulting value or reports a compilation error.</p>
 <p>This section covers compile-time value evaluation. V also has
 <a href="conditional-compilation.html#compile-time-reflection">compile-time reflection</a> and
 <a href="conditional-compilation.html">conditional compilation</a> for inspecting types and selecting code.
-An <code>@[comptime]</code> function can also return a type for use in a declaration.
+A <code>comptime fn</code> can also return a type for use in a declaration.
 See <a href="https://github.com/vlang/v/blob/master/doc/meta.md#returning-a-type">Returning a type</a>. The evaluator cannot generate syntax trees.</p>
 <h2 id="running-the-examples">Running the examples <a href="metaprogramming.html#running-the-examples" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>The regular compiler evaluates compile-time expressions automatically. Each example is a
@@ -1059,7 +1060,8 @@ v -o program main.v
 <p>Evaluation registers declarations and evaluates the requested expression without running the
 program's <code>init</code> functions or <code>main</code>.</p>
 <h2 id="explicit-compile-time-expressions">Explicit compile-time expressions <a href="metaprogramming.html#explicit-compile-time-expressions" class="header-anchor" aria-hidden="true">#</a></h2>
-<p>Functions called through <code>$comptime(...)</code> need no special attribute. They can use ordinary
+<p>Prefix a call with <code>$</code> to run it during compilation: <code>$fibonacci(12)</code> is the same as
+<code>$comptime(fibonacci(12))</code>. The called function needs no <code>comptime</code> keyword. It can use ordinary
 control flow, including loops, recursion, and local mutation:</p>
 <div class="language-v">fn fibonacci(n int) int {
     if n &lt; 2 {
@@ -1068,13 +1070,13 @@ control flow, including loops, recursion, and local mutation:</p>
     return fibonacci(n - 1) + fibonacci(n - 2)
 }
 
-const answer = $comptime(fibonacci(12))
+const answer = $fibonacci(12)
 const next_answer = $comptime(answer + 1)
 
 fn main() {
     assert answer == 144
     assert next_answer == 145
-    assert $comptime(fibonacci(10)) == 55
+    assert $fibonacci(10) == 55
 }
 </div>
 <p>Use <code>$comptime { ... }</code> to split a computation into steps. The last expression supplies the
@@ -1091,11 +1093,10 @@ value of the block. Local bindings are scoped to the block.</p>
 Runtime parameters and local variables are not available, even if initialized with literals.
 A <a href="metaprogramming.html#target-layouts-and-static-type-queries">static type query</a> can still use a runtime binding's
 type without reading its value.</p>
-<h2 id="compile-time-function-attributes">Compile-time function attributes <a href="metaprogramming.html#compile-time-function-attributes" class="header-anchor" aria-hidden="true">#</a></h2>
-<p>A constant or enum initializer containing a call to an <code>@[comptime]</code> function is
-evaluated during compilation. An attribute is useful for functions intended to prepare constants:</p>
-<div class="language-v">@[comptime]
-fn twice(n int) int {
+<h2 id="compile-time-functions">Compile-time functions <a href="metaprogramming.html#compile-time-functions" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>A constant or enum initializer containing a call to a function declared with <code>comptime fn</code> is
+evaluated during compilation. The keyword is useful for functions intended to prepare constants:</p>
+<div class="language-v">comptime fn twice(n int) int {
     return n * 2
 }
 
@@ -1111,23 +1112,22 @@ fn main() {
     assert twice(5) == 10 // An ordinary call in runtime code.
 }
 </div>
-<p>The attribute does not require every call to run during compilation. Use <code>$comptime(twice(5))</code>
+<p>The keyword does not require every call to run during compilation. Use <code>$twice(5)</code>
 to request evaluation at an individual call site outside a constant or enum initializer.
-Initializers containing neither an attributed call nor an explicit request keep their normal
+Initializers containing neither a <code>comptime fn</code> call nor an explicit request keep their normal
 runtime behavior. Initializers that depend on C values have
-<a href="https://github.com/vlang/v/blob/master/doc/meta.md#functions-marked-comptime">special rules</a>.</p>
+<a href="https://github.com/vlang/v/blob/master/doc/meta.md#functions-declared-with-comptime-fn">special rules</a>.</p>
 <h2 id="conditional-and-short-circuit-evaluation">Conditional and short-circuit evaluation <a href="metaprogramming.html#conditional-and-short-circuit-evaluation" class="header-anchor" aria-hidden="true">#</a></h2>
-<p>For a constant or enum initializer that uses only V values, an attributed call or an explicit
-<code>$comptime(...)</code> request triggers evaluation of the whole initializer. Normal conditional and
-short-circuit rules apply, so an untaken branch does not execute its calls:</p>
-<div class="language-v">@[comptime]
-fn fail() bool {
+<p>For a constant or enum initializer that uses only V values, a <code>comptime fn</code> call or an explicit
+<code>$name(...)</code> or <code>$comptime(...)</code> request triggers evaluation of the whole initializer. Normal
+conditional and short-circuit rules apply, so an untaken branch does not execute its calls:</p>
+<div class="language-v">comptime fn fail() bool {
     panic('this call must not execute')
 }
 
 const left = false &amp;&amp; fail()
 const right = true || fail()
-const choice = if false { $comptime(fail()) } else { true }
+const choice = if false { $fail() } else { true }
 
 fn main() {
     assert !left
@@ -1150,10 +1150,10 @@ a function. Its loops and assertions execute during compilation and add no runti
     assert total == 6
 }
 
-$comptime(validate())
+$validate()
 
 fn main() {
-    $comptime(validate())
+    $validate()
 }
 </div>
 <p>If the assertion fails, compilation fails at the request for evaluation.</p>
@@ -1169,14 +1169,14 @@ normally:</p>
     return value
 }
 
-const capacity = $comptime(power_of_two(3))
+const capacity = $power_of_two(3)
 
 struct Buffer {
     data [capacity]u8
 }
 
 enum Size {
-    large = $comptime(power_of_two(4))
+    large = $power_of_two(4)
     next
 }
 
@@ -1203,7 +1203,7 @@ example builds the 256-entry CRC32 table for the IEEE polynomial:</p>
     return table
 }
 
-const ieee_table = $comptime(crc32_table(0xedb88320))
+const ieee_table = $crc32_table(0xedb88320)
 
 fn main() {
     assert ieee_table[0] == 0
@@ -1246,7 +1246,7 @@ fn build_record() Record {
     }
 }
 
-const data = $comptime(build_record())
+const data = $build_record()
 
 fn main() {
     assert data.items == [0, 4, 9, 16]
@@ -1261,7 +1261,7 @@ aggregates follow the backend's normal literal storage, allocation, and initiali
 compile-time computation does not guarantee allocation-free runtime storage for every collection.</p>
 <h2 id="compile-time-receiver-methods">Compile-time receiver methods <a href="metaprogramming.html#compile-time-receiver-methods" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Receiver methods participate in evaluation, including methods that mutate objects created by
-the evaluated function. Receiver methods can also have the <code>@[comptime]</code> attribute:</p>
+the evaluated function. Receiver methods can also be declared with <code>comptime fn</code>:</p>
 <div class="language-v">struct Counter {
 mut:
     value int
@@ -1271,8 +1271,7 @@ fn (mut c Counter) add(n int) {
     c.value += n
 }
 
-@[comptime]
-fn (c Counter) read() int {
+comptime fn (c Counter) read() int {
     return c.value
 }
 
@@ -1282,7 +1281,7 @@ fn make_counter() Counter {
     return c
 }
 
-const counter = $comptime(make_counter())
+const counter = $make_counter()
 const total = counter.read()
 
 fn main() {
@@ -1299,7 +1298,7 @@ fn main() {
     return add(n)
 }
 
-const result = $comptime(compute(4))
+const result = $compute(4)
 
 fn main() {
     assert result == 7
@@ -1328,8 +1327,8 @@ fn choose[T]() int {
 }
 
 fn main() {
-    assert $comptime(last[int]([2, 3, 5])) == 5
-    assert $comptime(last[string](['V', 'meta'])) == 'meta'
+    assert $last[int]([2, 3, 5]) == 5
+    assert $last[string](['V', 'meta']) == 'meta'
     assert width[u16]() == 2
     assert width[u64]() == 8
     assert choose[int]() == 42
@@ -1356,8 +1355,8 @@ fn checked(n int) !int {
     return n * 3
 }
 
-const present = $comptime(maybe(4))
-const absent = $comptime(maybe(-1))
+const present = $maybe(4)
+const absent = $maybe(-1)
 const fallback = $comptime(maybe(-1) or { 9 })
 const successful = $comptime(checked(4) or { 9 })
 const recovered = $comptime(checked(-1) or { 9 })
@@ -1398,7 +1397,7 @@ fn recover_value() int {
     return -1
 }
 
-const recovered = $comptime(recover_value())
+const recovered = $recover_value()
 
 fn main() {
     assert recovered == 19
@@ -1483,9 +1482,9 @@ fn is_enum[T](value T) bool {
     }
 }
 
-const colour_is_enum = $comptime(is_enum(Colour.red))
-const alias_is_enum = $comptime(is_enum(Hue(Colour.red)))
-const integer_is_enum = $comptime(is_enum(7))
+const colour_is_enum = $is_enum(Colour.red)
+const alias_is_enum = $is_enum(Hue(Colour.red))
+const integer_is_enum = $is_enum(7)
 
 fn main() {
     assert colour_is_enum
@@ -1509,11 +1508,11 @@ fn single_precision(a f32, b f32) f32 {
     return a + b
 }
 
-const wide_sum = $comptime(wide(250, 10))
-const narrow_sum = $comptime(narrow(250, 10))
+const wide_sum = $wide(250, 10)
+const narrow_sum = $narrow(250, 10)
 const high = u64(0x8000000000000000)
 const high_half = $comptime(high / 2)
-const rounded = $comptime(single_precision(16777216.0, 1.0))
+const rounded = $single_precision(16777216.0, 1.0)
 
 fn main() {
     assert wide_sum == 260
@@ -1549,8 +1548,8 @@ fn describe(n int) string {
     return 'value: ${n}'
 }
 
-const text = $comptime(render())
-const description = $comptime(describe(7))
+const text = $render()
+const description = $describe(7)
 const rune_text = $comptime(`界`.str())
 
 fn main() {
@@ -1574,7 +1573,7 @@ fn main() {
     println(add_one(7))
 }
 </div>
-<p>Instead, put <code>$comptime(add_one(7))</code> at the call site and let <code>add_one</code> return <code>value + 1</code>.
+<p>Instead, put <code>$add_one(7)</code> at the call site and let <code>add_one</code> return <code>value + 1</code>.
 The function's parameter is then created by the evaluator from the supplied compile-time input.</p>
 <p>A local variable in runtime code is also unavailable, even with a literal initializer:</p>
 <div class="language-v">fn main() {
@@ -1588,7 +1587,7 @@ limits are compilation errors. For example:</p>
     return 10 / n
 }
 
-const invalid = $comptime(divide(0))
+const invalid = $divide(0)
 
 fn main() {
     println(invalid)
@@ -1609,7 +1608,7 @@ that exist only inside the evaluator cannot escape as results in the generated p
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9506"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9510"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1624,9 +1623,9 @@ that exist only inside the evaluator cannot escape as results in the generated p
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T09:22:34.000Z">Last updated:
-                                        2026-12-17 09:22:34, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/114c818b725ecd5bd66d8ed104749857e51d7bb9">114c818</a></time>
+                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
+                                        2026-12-17 16:18:54, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
                                 </div>
                             </div>
 
@@ -1662,7 +1661,7 @@ that exist only inside the evaluator cannot escape as results in the generated p
                                         <a href="#explicit-compile-time-expressions">Explicit compile-time expressions</a>
                                     </li>
                                     <li class="active">
-                                        <a href="#compile-time-function-attributes">Compile-time function attributes</a>
+                                        <a href="#compile-time-functions">Compile-time functions</a>
                                     </li>
                                     <li class="active">
                                         <a href="#conditional-and-short-circuit-evaluation">Conditional and short-circuit evaluation</a>
