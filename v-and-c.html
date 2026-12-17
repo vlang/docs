@@ -1175,7 +1175,8 @@ must have the same storage width and integer or floating-point representation.
 Platform-sized C ABI spellings, same-width integer signedness and character-pointer
 compatibility retain their existing rules, as do <code>voidptr</code>, explicit casts and unsafe calls.
 Pointer constants such as <code>C.NULL</code> and <code>C.INVALID_HANDLE_VALUE</code> retain their pointer type
-in assignments and comparisons.</p>
+in assignments and comparisons. Converting <code>C.NULL</code> to a typed <code>&amp;T</code> reference now
+requires <code>unsafe</code>, like <code>voidptr(0)</code> does.</p>
 <p>Ordinary V identifiers such as <code>near</code>, <code>far</code>, <code>pascal</code>, <code>cdecl</code>, <code>min</code>, and <code>max</code> can also be
 used when compiling for Windows. The C backend escapes these names to avoid Windows header
 macros, including in functions, local variables, and struct fields. Explicit <code>C.</code> references
@@ -1757,7 +1758,7 @@ with C interop. Other than those, using them could cause more issues than it sol
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12555"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12586"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1772,9 +1773,9 @@ with C interop. Other than those, using them could cause more issues than it sol
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
-                                        2026-12-17 01:12:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
+                                    <time datetime="2026-12-17T04:16:08.000Z">Last updated:
+                                        2026-12-17 04:16:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/e25f48d0979143a0adedd759e29618ef4df23b30">e25f48d</a></time>
                                 </div>
                             </div>
 

@@ -1049,6 +1049,16 @@ string buffers, promoting a simple abstraction-free code style.</p>
 allocation, so allocation counters also observe warmed small-object allocations. It uses the
 platform C compiler unless <code>-cc</code> selects one explicitly. This option preserves compiler selection
 when GC is disabled or <code>-d dynamic_boehm</code> is enabled; an empty define value does not enable a flag.</p>
+<p>For programs whose live heap keeps growing, <code>-d gc_proportional_growth</code> makes the Boehm runtime
+grow the heap in proportion to its size when free space runs low. This avoids one full collection
+per 8 MiB of growth, at the cost of using up to about twice the live heap.</p>
+<p>With <code>-gc vgc</code>, <code>-d vgc_parallel_mark</code> enables helper threads for the mark phase (up to four).
+Mark bits are updated with 32-bit atomic compare-and-swap; only the shared work queue is locked,
+so this is opt-in because queue contention can cost more than it saves on small heaps. The
+GreenTea span queue (<code>-d vgc_greentea</code>) remains single-threaded.
+<code>-d vgc_mark_stats</code> makes the default marker update the mark-phase counters returned by
+<code>vgc_mark_stats()</code>; without it (and without <code>-d vgc_greentea</code>) they stay zero, so the default
+collector does not pay for them.</p>
 <p>The second way is autofree, it can be enabled with <code>-autofree</code>. It takes care of most objects
 (~90-100%): the compiler inserts necessary free calls automatically during compilation.
 Remaining small percentage of objects is freed via GC. The developer doesn't need to change
@@ -1056,12 +1066,21 @@ anything in their code. &quot;It just works&quot;, like in Python, Go, or Java, 
 heavy GC tracing everything or expensive RC for each object.</p>
 <p>For developers willing to have more low-level control, memory can be managed manually with
 <code>-gc none</code>.</p>
-<p>Arena allocation is available via a <code>-prealloc</code> flag. Note: currently this mode is only
-suitable to speed up short lived, single-threaded, batch-like programs (like compilers).</p>
-<p>For scoped arenas, use the <code>arena</code> module: while an arena is pushed on a thread, all V
-allocations on that thread (strings, arrays, maps, ...) come from it, and they are released
-together by <code>reset()</code> or <code>free()</code>. This keeps memory bounded in long-running, multi-threaded
-programs built with <code>-gc none</code>. It also works with the default GC, but not with <code>-prealloc</code>.</p>
+<p>Arena allocation is available via a <code>-prealloc</code> flag. It uses thread-local
+bump arenas (16MB base blocks, 256KB scope blocks) plus a process-wide block
+pool, and suits batch-like programs (like compilers) best: <code>free()</code> is a
+no-op and memory is reclaimed in bulk at scope end or process exit.
+Request-scoped work should use <code>prealloc_scope_begin()</code> /
+<code>prealloc_scope_end()</code> (see <code>vlib/builtin/README.md</code>); that scope API is
+<code>unsafe</code> because a rewound or freed scope invalidates its pointers.
+<code>-prealloc</code> needs <code>_Thread_local</code> (bundled tcc is excluded on some CI jobs)
+and macOS support is partial.</p>
+<p>For scoped arenas, use the <code>arena</code> module: while an arena is pushed on a
+thread, all V allocations on that thread (strings, arrays, maps, ...) come
+from it, and they are released together by <code>reset()</code> or <code>free()</code>. This keeps
+memory bounded in long-running, multi-threaded programs built with <code>-gc none</code>.
+It also works with the default GC and with <code>-prealloc</code>, where a pushed arena
+is backed by a <code>prealloc_scope_*</code> arena.</p>
 <div class="language-v">import arena
 
 mut a := arena.new()
@@ -1385,7 +1404,7 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7574"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7583"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1400,9 +1419,9 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
-                                        2026-12-17 01:12:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
+                                    <time datetime="2026-12-17T04:16:08.000Z">Last updated:
+                                        2026-12-17 04:16:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/e25f48d0979143a0adedd759e29618ef4df23b30">e25f48d</a></time>
                                 </div>
                             </div>
 

@@ -1041,16 +1041,25 @@
                     <div class="content-container">
                         <main class="v-doc">
                             <h1 class="main">Project-local compiler versions with <code>.vvmrc</code></h1>
-<p>If a project contains a <code>.vvmrc</code> file, commands like <code>v run .</code>, <code>v run file.v</code>,
-or <code>v file.v</code> will try to find and delegate to the requested V compiler version.
-This makes it easier to keep a project pinned to a known compiler release.</p>
+<p>If a project contains a <code>.vvmrc</code> file, V delegates the complete command to the
+requested compiler before dispatching tools. Builds, <code>run</code>, <code>test</code>, <code>fmt</code>, <code>vet</code>,
+<code>doc</code>, and other tools therefore use the project's compiler version.
+Commands that report on or maintain the running compiler and its modules ignore
+the pin and always use the running compiler: <code>version</code>, <code>doctor</code>, <code>up</code>, <code>self</code>,
+<code>symlink</code>, <code>wipe-cache</code>, and the module commands such as <code>install</code>, <code>update</code>,
+<code>list</code>, and <code>remove</code>.</p>
 <p>The file should contain one version per project, for example:</p>
 <pre><code class="language-text">0.4.12
 </code></pre>
 <p>Both <code>0.4.12</code> and <code>v0.4.12</code> are accepted. The special aliases <code>latest</code> and
 <code>current</code> keep using the currently running compiler.</p>
 <p>V searches for <code>.vvmrc</code> from the target path upward and stops at repository and
-project boundaries such as <code>.git</code>, <code>.hg</code>, <code>.svn</code>, and <code>.v.mod.stop</code>.</p>
+project boundaries such as <code>.git</code>, <code>.hg</code>, <code>.svn</code>, and <code>.v.mod.stop</code>.
+With no target path, the search starts in the working directory. The nearest
+<code>.vvmrc</code> wins, including in nested projects. A pin matching the running compiler
+uses it directly. A missing pinned compiler stops the command with an error.
+Install the requested compiler before retrying, or set <code>V_SKIP_VVMRC=1</code> to
+explicitly use the running compiler.</p>
 
                         </main>
                         <footer>
@@ -1072,9 +1081,9 @@ project boundaries such as <code>.git</code>, <code>.hg</code>, <code>.svn</code
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
-                                        2026-12-17 01:12:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
+                                    <time datetime="2026-12-17T04:16:08.000Z">Last updated:
+                                        2026-12-17 04:16:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/e25f48d0979143a0adedd759e29618ef4df23b30">e25f48d</a></time>
                                 </div>
                             </div>
 

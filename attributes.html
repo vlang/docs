@@ -1049,6 +1049,9 @@ See <a href="https://github.com/vlang/v/blob/master/doc/noalloc.md">Allocation c
 <code>@[returns_borrowed]</code>) declare pointer, length, and ownership expectations for foreign
 and V functions. Schemas are validated and call sites are checked where arguments are
 statically known. See <a href="https://github.com/vlang/v/blob/master/doc/ffi_lifetime.md">FFI lifetime contracts</a>.</p>
+<p><code>@[nosuspend]</code> checks that a function's reachable code does not suspend: no <code>spawn</code>, channel
+operations, <code>select</code>, <code>lock</code>, or blocking calls such as <code>time.sleep</code> and <code>sync</code> waits.
+See <a href="https://github.com/vlang/v/blob/master/doc/nosuspend.md">Suspension contracts</a> for conservative checks and foreign function contracts.</p>
 <p>An attribute is a compiler instruction specified inside <code>[]</code> right before a
 function/struct/enum declaration and applies only to the following declaration.
 Attributes with arguments support both <code>name: value</code> and call-style <code>name(value)</code> syntax.
@@ -1333,7 +1336,7 @@ examples.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9160"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9190"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1348,9 +1351,9 @@ examples.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
-                                        2026-12-17 01:12:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
+                                    <time datetime="2026-12-17T04:16:08.000Z">Last updated:
+                                        2026-12-17 04:16:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/e25f48d0979143a0adedd759e29618ef4df23b30">e25f48d</a></time>
                                 </div>
                             </div>
 

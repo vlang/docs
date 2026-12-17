@@ -1048,7 +1048,8 @@ for now data structures such as Linked Lists or Binary Trees that rely on refere
 fields that can use the value <code>0</code>, understanding that it is unsafe, and that it can
 cause a panic.</p>
 <p>A null reference has to be written as <code>unsafe { nil }</code>: outside <code>unsafe</code>, the compiler
-rejects direct <code>nil</code>, <code>0</code> and <code>voidptr(0)</code> constants where a non-option reference is expected.
+rejects direct <code>nil</code>, <code>0</code>, <code>voidptr(0)</code>, <code>C.NULL</code> and compile-time zero constants
+where a non-option reference is expected.
 An explicit pointer cast also requires <code>unsafe</code> for a null reference.
 For example, the compiler rejects <code>&amp;Node(nil)</code> and accepts <code>&amp;Node(unsafe { nil })</code>.
 The same rule applies to explicitly typed global initializers when globals are enabled.
@@ -1084,7 +1085,7 @@ println(qux)
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11405"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11439"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1099,9 +1100,9 @@ println(qux)
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T01:12:47.000Z">Last updated:
-                                        2026-12-17 01:12:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/bd5d1d32aa9c6478f0a172622fd486f0272d7e84">bd5d1d3</a></time>
+                                    <time datetime="2026-12-17T04:16:08.000Z">Last updated:
+                                        2026-12-17 04:16:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/e25f48d0979143a0adedd759e29618ef4df23b30">e25f48d</a></time>
                                 </div>
                             </div>
 
