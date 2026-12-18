@@ -139,6 +139,24 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#pinning-a-project"> Pinning a project</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#installing-and-switching-versions"> Installing and switching versions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#github-actions"> GitHub Actions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#docker"> Docker</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#prebuilt-binaries-by-platform"> Prebuilt binaries by platform</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#migrating-from-oldv"> Migrating from oldv</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1051,7 +1069,8 @@ Option and result globals can also be declared by type, such as <code>__global c
 and <code>__global status !int</code>, and assigned or reassigned later.
 Global map references can be initialized with empty or populated map literals, such as
 <code>&amp;map[string]bool{}</code> or <code>&amp;{'enabled': true}</code>. The referenced map is allocated and initialized
-before the declaring module's <code>init()</code> function runs.
+before the declaring module's <code>init()</code> function runs. A global array initializer can
+use <code>index</code> in its <code>init:</code> expression, as in <code>[]int{len: 2, init: index + 10}</code>.
 Use <code>const</code> after <code>__global</code> (or inside the <code>__global ( ... )</code> block) when the symbol
 must stay a true C-level constant. Non-extern const globals currently require an explicit
 initializer that can be emitted directly in C global scope.
@@ -1128,7 +1147,7 @@ that happens to collide will not stop your build.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12058"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12121"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1143,9 +1162,9 @@ that happens to collide will not stop your build.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
-                                        2026-12-17 16:18:54, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
+                                    <time datetime="2026-12-18T01:13:57.000Z">Last updated:
+                                        2026-12-18 01:13:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/b49a60cb37cded183a1a21f82ad296e4ee7b8465">b49a60c</a></time>
                                 </div>
                             </div>
 

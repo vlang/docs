@@ -139,6 +139,24 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#pinning-a-project"> Pinning a project</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#installing-and-switching-versions"> Installing and switching versions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#github-actions"> GitHub Actions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#docker"> Docker</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#prebuilt-binaries-by-platform"> Prebuilt binaries by platform</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#migrating-from-oldv"> Migrating from oldv</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1060,6 +1078,44 @@ With no target path, the search starts in the working directory. The nearest
 uses it directly. A missing pinned compiler stops the command with an error.
 Install the requested compiler before retrying, or set <code>V_SKIP_VVMRC=1</code> to
 explicitly use the running compiler.</p>
+<h2 id="pinning-a-project">Pinning a project <a href="project-local-compiler-versions-with-.vvmrc.html#pinning-a-project" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>To pin a project, write just the version to <code>.vvmrc</code>.</p>
+<pre><code class="language-sh">printf '0.4.12\n' &gt; .vvmrc
+</code></pre>
+<p>Use the version number from the <code>v --version</code> banner. Redirecting the entire banner
+to the file would make V search for an executable named after the banner.
+The scope, search, and error rules are described above.</p>
+<h2 id="installing-and-switching-versions">Installing and switching versions <a href="project-local-compiler-versions-with-.vvmrc.html#installing-and-switching-versions" class="header-anchor" aria-hidden="true">#</a></h2>
+<p><code>v --version</code> prints the current compiler banner. To switch compilers, install
+the requested version and update the pin file. For a pin of <code>0.4.12</code>, V checks
+these locations in order.</p>
+<ol>
+<li>Executables named <code>0.4.12</code> or <code>v0.4.12</code> on <code>PATH</code>.</li>
+<li><code>/usr/lib/v/0.4.12/bin/v</code> and <code>/usr/local/bin/v0.4.12</code>.</li>
+<li><code>0.4.12/bin/v</code> and <code>versions/0.4.12/bin/v</code> under each of <code>VVM_HOME</code> and
+<code>VVM_DIR</code>, when set.</li>
+</ol>
+<p>On Windows, V skips the <code>/usr/lib/v</code> and <code>/usr/local/bin</code> locations.</p>
+<h2 id="github-actions">GitHub Actions <a href="project-local-compiler-versions-with-.vvmrc.html#github-actions" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Keep the file to a single version line so that <code>vlang/setup-v</code> can read the
+same pin.</p>
+<pre><code class="language-yaml">- uses: vlang/setup-v@v1.7
+  with:
+    version-file: .vvmrc
+</code></pre>
+<h2 id="docker">Docker <a href="project-local-compiler-versions-with-.vvmrc.html#docker" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Copy <code>.vvmrc</code> into the image before installing V. Install the pinned release
+during the image build and run a small V program in the image to verify the
+compiler and its dependencies.</p>
+<h2 id="prebuilt-binaries-by-platform">Prebuilt binaries by platform <a href="project-local-compiler-versions-with-.vvmrc.html#prebuilt-binaries-by-platform" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Check the <a href="https://github.com/vlang/v/releases">V release assets</a> for the
+pinned version and select an archive matching the operating system and CPU
+architecture. Run the unpacked compiler with <code>--version</code> on the target system
+to check that it starts. If there is no compatible archive, follow the source
+build instructions for that release.</p>
+<h2 id="migrating-from-oldv">Migrating from <code>oldv</code> <a href="project-local-compiler-versions-with-.vvmrc.html#migrating-from-oldv" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Use <code>.vvmrc</code> to select a compiler that is already installed. For historical
+checkouts, the <code>oldv</code> tool in <code>cmd/tools/oldv.v</code> can run commands at a chosen revision.</p>
 
                         </main>
                         <footer>
@@ -1081,9 +1137,9 @@ explicitly use the running compiler.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
-                                        2026-12-17 16:18:54, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
+                                    <time datetime="2026-12-18T01:13:57.000Z">Last updated:
+                                        2026-12-18 01:13:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/b49a60cb37cded183a1a21f82ad296e4ee7b8465">b49a60c</a></time>
                                 </div>
                             </div>
 
@@ -1109,6 +1165,29 @@ explicitly use the running compiler.</p>
                 <div class="aside">
                     <div class="aside-content">
                         <div class="aside-container">
+                            <div class="title">On this page</div>
+                            <nav>
+                                <ul>
+                                    <li class="active">
+                                        <a href="#pinning-a-project">Pinning a project</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#installing-and-switching-versions">Installing and switching versions</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#github-actions">GitHub Actions</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#docker">Docker</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#prebuilt-binaries-by-platform">Prebuilt binaries by platform</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#migrating-from-oldv">Migrating from oldv</a>
+                                    </li>
+                                </ul>
+                            </nav>
                         </div>
                         <div class="aside-footer"></div>
                     </div>

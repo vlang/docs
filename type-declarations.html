@@ -139,6 +139,24 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#pinning-a-project"> Pinning a project</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#installing-and-switching-versions"> Installing and switching versions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#github-actions"> GitHub Actions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#docker"> Docker</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#prebuilt-binaries-by-platform"> Prebuilt binaries by platform</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#migrating-from-oldv"> Migrating from oldv</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1536,7 +1554,8 @@ An explicit pointer pattern such as <code>item is &amp;T</code> requires <code>*
 <h2 id="sum-types">Sum types <a href="type-declarations.html#sum-types" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Mapping an array variant inside a <code>match</code> branch infers the result element type from the mapper.</p>
 <p>Assignments to common struct fields also work through sum type array elements, including
-compound assignments after filtering or smart casting other elements.</p>
+compound assignments after filtering or smart casting other elements. An increment
+or decrement of a common field updates the field in the active variant.</p>
 <p>A sum type instance can hold a value of several different types. Use the <code>type</code>
 keyword to declare a sum type:</p>
 <div class="language-v">struct Moon {}
@@ -1830,7 +1849,9 @@ represent a value, or an error returned from a function.</p>
 <code>Result</code> types use <code>!</code>: <code>!Type</code>.</p>
 <p>Compare an option with <code>none</code> before unwrapping it: <code>value == none</code> or <code>value != none</code>.
 After <code>call()?</code>, the expression has the payload type, so an expression such as
-<code>call()? == none</code> is a type error when the payload is not itself an option.</p>
+<code>call()? == none</code> is a type error when the payload is not itself an option.
+An optional pointer can hold a present nil pointer. Printing it displays <code>&amp;nil</code>
+as the payload without reading the pointed-to value.</p>
 <p>An option array initializer with fields, such as <code>?[]int{len: 2, init: 3}</code>,
 creates a present array. The empty option initializer <code>?[]int{}</code> creates <code>none</code>.</p>
 <div class="language-v">struct User {
@@ -2294,7 +2315,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5082"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5141"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2309,9 +2330,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
-                                        2026-12-17 16:18:54, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
+                                    <time datetime="2026-12-18T01:13:57.000Z">Last updated:
+                                        2026-12-18 01:13:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/b49a60cb37cded183a1a21f82ad296e4ee7b8465">b49a60c</a></time>
                                 </div>
                             </div>
 

@@ -139,6 +139,24 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#pinning-a-project"> Pinning a project</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#installing-and-switching-versions"> Installing and switching versions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#github-actions"> GitHub Actions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#docker"> Docker</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#prebuilt-binaries-by-platform"> Prebuilt binaries by platform</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#migrating-from-oldv"> Migrating from oldv</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1112,10 +1130,119 @@ asm volatile ppc raw {
     ; [ticks] &quot;=r&quot; (ticks)
 }
 </div>
-<p>In x86 raw blocks, the compiler also checks that a size suffix such as <code>movl</code> or <code>incq</code> matches the
-width of the register or named operand it acts on, and reports an error for a mismatch, as the
-GNU assembler does. Use an operand modifier such as <code>%k[name]</code> to select a narrower view of a
-named operand, or change the suffix.</p>
+<p>In x86 raw blocks that use AT&amp;T syntax, the compiler also checks that the size suffix of a common
+instruction, such as <code>movl</code> or <code>incq</code>, matches the width of a register or of a variable named with
+<code>%[name]</code>, and reports an error for a mismatch, as the GNU assembler does. It does not check an
+instruction with a prefix in the same statement, such as <code>lock addl</code> or <code>wait movl</code>, or with an
+encoding suffix such as the <code>.s</code> of <code>movl.s</code>, or an operand given by position, such as <code>%1</code>, or a
+named operand bound to a constant, a literal or another expression, such as a field <code>s.x</code> or an
+element <code>a[0]</code>. It does not check an operand bound with <code>A</code> either: clang prints a narrow one as
+<code>eax</code> in an i386 block and as <code>rax</code> in an amd64 block, where GCC prints a register of the operand's
+own width. Use an operand modifier such as <code>%k[name]</code> to select a narrower view of a named operand,
+or change the suffix. A prefix on a line of its own, or before a <code>;</code>, is a statement of its own, and
+the instruction after it is checked.</p>
+<p>Inside a function, a block with at least one <code>;</code> section is also checked for undeclared writes. A
+block with no sections is emitted as basic asm, which cannot declare anything. The compiler knows
+the destination of common instructions such as <code>mov</code>, <code>add</code> and <code>pop</code>, and the registers that <code>mul</code>,
+<code>div</code> and <code>cqo</code> write implicitly, and the count in <code>rcx</code> that a <code>rep</code> prefix uses with a string
+instruction such as <code>movsb</code>. It reports such a write to a general-purpose register from <code>rax</code> to
+<code>r15</code> other than <code>rsp</code>, unless an operand binds the register or the clobbers list it. An operand
+with several register letters, such as <code>=cS</code>, counts as binding each of them, although the compiler
+picks one. A write to one of the APX registers <code>r16</code> to <code>r31</code> is not reported. In an i386 block a
+64-bit clobber name such as <code>rax</code> does not count: clang ignores it there, and so does the check. An
+operand narrower than the <code>rax</code>:<code>rdx</code> pair whose constraint holds <code>A</code>, such as <code>=A</code>, <code>=Ar</code> or <code>0A</code>,
+does not reserve both registers, and the check does not know which one, if either, holds it. When no
+other operand's constraint names <code>rax</code> or <code>rdx</code> (<code>a</code>, <code>d</code>, <code>A</code> or a braced register name) and the
+clobbers name neither, a write to either register is reported for such an output, and for such an
+input bound to a variable; otherwise both registers count as declared. The report names no fix, as
+the right register depends on what the template reads, such as <code>eax</code> for <code>cltd</code> or <code>mul</code>. The check
+counts an <code>a</code> or <code>d</code> beside the <code>A</code>, as in <code>=Ad</code>, as declaring that register, although the compiler
+may place the operand in the other one. Counting registers as declared does not prove that they are:
+a compiler may place two narrow <code>A</code> outputs, or an <code>A</code> input and an <code>a</code> or <code>d</code> input with the same
+value, in one register. The compiler reports a common flag-setting instruction such as <code>addq</code>,
+unless the clobbers list <code>cc</code> or <code>flags</code>, or a flag output such as <code>&quot;=@ccz&quot;</code> declares the flags.
+Other instructions, such as <code>xchg</code> or <code>adc</code>, and the <code>rsi</code> and <code>rdi</code> pointers that a string
+instruction moves, are not checked, so no report does not prove that a template declares everything.
+This check reads the template in order, without knowing that a template never returns, and a
+template with a jump or a loop is not checked.</p>
+<p>A write between a <code>push</code> of a whole register and the <code>pop</code> that restores it is not reported, nor one
+between <code>push %%rbp</code>, <code>mov %%rsp, %%rbp</code> and the <code>leave</code>, or <code>mov %%rbp, %%rsp</code> and <code>pop %%rbp</code>,
+that end the frame, nor a flag-setting instruction between <code>pushf</code> and <code>popf</code>, or the i386 <code>pushfd</code>
+and <code>popfd</code> that LLVM accepts. Frames may nest, pushes and pops of other whole-width operands move
+the stack, and a <code>call</code> to a function named by a plain symbol leaves it as it was, when nothing the
+template pushed is still on the stack. A template that touches the stack in any other way is not
+checked for writes or flags at all: a push or pop of another width, or of an operand reference whose
+width the check does not know, such as one bound to a field, a pop into <code>%%rsp</code> or a stack address,
+any other instruction that names <code>%%rsp</code>, or <code>%%rbp</code> inside a frame, <code>enter</code>, <code>pusha</code>, <code>popa</code>, a
+16-bit <code>leavew</code>, a <code>leave</code> outside a frame, any form of <code>ret</code>, a far jump, call or return, <code>iret</code>,
+<code>uiret</code>, <code>eretu</code>, <code>erets</code>, <code>sysenter</code>, <code>sysret</code>, <code>sysexit</code>, <code>xbegin</code>, a 16-bit <code>callw</code>, a <code>call</code> to
+a label of the template, as in <code>call 1f; 1: pop %%rbx</code> or <code>call getpc@PLT; getpc:</code>, or to a
+target that is not a plain symbol name, such as <code>*%%rcx</code> or <code>.+5</code>, and a <code>call</code> while a value the
+template pushed is still on the stack, as the function owns the slots above its return address and
+may change them, or pop them with <code>ret $n</code>. A register that the template copies whole with <code>mov</code>,
+in any letter case, to another register from <code>rax</code> to <code>r15</code> other than <code>rsp</code>, or to an operand
+reference such as <code>%[slot]</code>, and later copies back whole from that same place, is not checked for
+writes at all, also when the copy goes through several such places or a <code>push</code> and a <code>pop</code>: the
+check does not follow whether the
+place changes in between, nor writes after the copy back. An operand is compared as written, so <code>%0</code>
+and <code>%[slot]</code>, <code>%q[slot]</code> and <code>%[slot]</code>, or <code>%[Slot]</code> and <code>%[slot]</code>, are different places, and an
+operand named <code>%[rbx]</code> is not the register. A copy to memory written in the template, such as
+<code>(%[p])</code> or <code>slot(%%rip)</code>, to an <code>mm</code>, <code>xmm</code>, control or debug register written in it, or to the
+register itself is not a save, and a narrower copy back, such as <code>movl %%r11d, %%ebp</code>, one from
+another place, and a save or copy back made with <code>cmov</code> do not count. An <code>xchg</code> of two such whole
+operands is a copy each way, so it counts as a save and as a copy back, alone or together with
+<code>mov</code>; one <code>xchg</code> alone restores nothing. What the template writes to the register between two
+<code>xchg</code> ends up on the other side, so a register place of an <code>xchg</code> must be in the clobbers or be
+bound by an output. A template must keep the value of an input, so for both <code>mov</code> and <code>xchg</code> an
+input operand, or a register that only inputs bind, is not a place, even when the template also
+restores the input. An input may change when its constraint only matches outputs, by number or by
+name as in <code>[out]</code>, or names fixed registers that are all outputs or clobbers. Neither a <code>push</code> and
+<code>pop</code> nor a <code>mov</code> or <code>xchg</code> copy keeps a general-purpose register, and its writes are reported, when
+the compiler may place an operand of the block, input or output, in that register, or its address,
+as <code>r</code>, <code>q</code>, <code>g</code> and <code>m</code> allow for every register: the restore then overwrites an output, and an
+input or a memory address read after the write has changed. A fixed register (<code>a</code>, <code>b</code>, <code>c</code>, <code>d</code>,
+<code>S</code>, <code>D</code> or a braced name such as <code>{rdx}</code>), a match to an output, a constant, the flags, and a
+vector (<code>x</code>, <code>v</code> or <code>Yz</code>), MMX (<code>y</code>), mask (<code>k</code>) or x87 register allow no other register. <code>Q</code> allows
+<code>rax</code> to <code>rdx</code>, <code>R</code> those and <code>rsi</code>, <code>rdi</code> and <code>rbp</code>, <code>U</code> the registers a call may change, and <code>A</code>
+<code>rax</code> and <code>rdx</code>. Any other constraint counts as allowing every register. V binds an operand without
+a constraint with <code>r</code> or <code>+r</code>, so no save counts beside it. A function that keeps a frame pointer
+cannot list <code>rbp</code> in its clobbers, as GCC refuses it there, so for <code>rbp</code> the report asks for a <code>mov</code>
+copy to a register in the clobbers and back with every operand bound to a fixed register or a
+constant. It does not suggest <code>push</code>: in an amd64 block a <code>push</code> may overwrite values the function
+keeps in the red zone below the stack pointer. The check still counts a <code>push</code> and <code>pop</code> as a save,
+and does not report that hazard. A lone <code>rep</code> is not counted for a string instruction after an
+alignment directive such as <code>.p2align</code>, as the prefix reaches that instruction only when the
+directive emits no padding. A <code>rep</code> that meets a <code>lock</code>, in the same statement or across lines that
+hold only prefixes, and a lone <code>rep wait</code>, are not counted either: a string instruction with both
+prefixes faults, GNU as refuses the other spellings, and LLVM's assembler, which clang uses, does
+not always put the <code>rep</code> on the string instruction. The <code>rcx</code> write of such a string instruction is
+not reported. The check reads past only the <code>lock</code>, <code>wait</code>, <code>rep</code>, <code>repe</code>, <code>repz</code>, <code>repne</code> and
+<code>repnz</code> prefixes. A template with any other prefix, such as <code>data16</code>, which changes the operand
+size, a segment override such as <code>ss</code>, a REX prefix such as <code>rex.b</code> or <code>rexz</code>, which changes the
+registers of the instruction after it, <code>addr32</code>, <code>notrack</code>, <code>xacquire</code> or a pseudo prefix such as
+<code>{load}</code>, is not checked either, and neither is a template with one of the encoding suffixes <code>.s</code>,
+<code>.d8</code> or <code>.d32</code>, such as the <code>.s</code> of <code>movq.s</code>, which choose the encoding as those pseudo prefixes
+do. The check skips <code>@[_naked]</code> functions, anonymous functions outside a function body, such as in
+the initializer of a constant or a global or in a field's default value, and a block with a clobber
+given by number. An instruction that cannot change its destination is not a write, though it may
+set the flags: <code>mov</code>, <code>or</code> or <code>and</code> of a register with itself, a <code>lea</code> of the register itself
+(<code>leaq 0(%%rsi), %%rsi</code>, <code>leaq (,%%rsi,1), %%rsi</code>), <code>add</code>, <code>sub</code>, <code>or</code> or <code>xor</code> of an immediate
+that is zero at the destination's width, <code>and</code> of one that is all ones there (<code>andb $255, %%bl</code>),
+and a shift by a count that the CPU masks to zero (<code>shlq $64, %%rbx</code>). Such a shift also leaves
+the flags as they were, so it needs no <code>cc</code>; the <code>add</code>, <code>sub</code>, <code>or</code>, <code>xor</code> and <code>and</code> forms here
+still set them. The check takes the shift's width from a register, a size suffix or an operand
+modifier such as <code>%k[x]</code>. Without one, as in <code>shl $32, %[x]</code>, it masks the count to 6 bits, so a
+count that only a narrower operand makes zero is still reported. The immediate is read as a number
+in decimal, octal, hex or binary, with <code>-</code>, <code>+</code>, <code>~</code>, <code>!</code> and parentheses; any other form, such as
+<code>1-1</code> or a symbol, counts as a change. A 32-bit destination in an amd64 block is always written,
+as the upper half is cleared. A value changed and changed back, as by two <code>notq</code>, is reported.</p>
+<p>Both checks read only plain instructions, labels, comments, and the <code>.cfi_</code> directives and the
+alignment and symbol directives <code>.align</code>, <code>.p2align</code>, <code>.balign</code>, <code>.globl</code>, <code>.global</code>, <code>.weak</code>,
+<code>.hidden</code>, <code>.local</code>, <code>.type</code> and <code>.size</code>. Any other directive, such as <code>.if</code>, <code>.macro</code>,
+<code>.intel_syntax</code>, <code>.set</code> or a data directive, and an alignment directive with a fill byte, such as
+<code>.p2align 1, 0x41</code>, whose fill can be a prefix of the next instruction, stop both checks for that
+template, and so does a <code>{</code>, as in a <code>{att|intel}</code> alternative, or a <code>//</code> comment. Neither check
+runs in a generic function in a normal build.</p>
 <p>For a loop over a V buffer, bind a pointer and a block count as read-write register operands, bump
 the pointer inside the template, and decrement the count until it reaches zero:</p>
 <div class="language-v">mut ptr := data.data
@@ -1133,7 +1260,7 @@ asm amd64 raw {
       [len] &quot;+r&quot; (len)
     ;
     ; memory
-    ; cc
+      cc
 }
 </div>
 <p>Use <code>memory</code> when the assembly reads or writes memory not described by an operand, and use <code>cc</code>
@@ -1279,8 +1406,12 @@ the running binary instead of loading a shared library. Build with
 <code>-b arm64</code>; calls to <code>@[live]</code> functions go through a pointer that
 the reloader updates with freshly compiled machine code. Reload checks run in
 loops in <code>main</code>; changes are installed before the next iteration. Published code
-pages remain executable so saved function pointers continue to work. Failed
-rebuilds keep the old function and are retried on the next check.
+pages remain executable so saved function pointers continue to work.
+Reloads write temporary code files to the <code>os.vtmp_dir()</code> of the build
+(set it with <code>VTMP</code>); paths containing spaces are supported.</p>
+<p>A failed rebuild keeps the previous code running, and the next check retries
+it. After five consecutive failures for the same modification time, the
+program stops retrying until the source file changes again.
 Each file containing <code>@[live]</code> functions is watched with its own modification time,
 so editing another live source file also triggers a reload.</p>
 <pre><code class="language-bash">v -b arm64 run native_counter.v
@@ -1424,7 +1555,7 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13498"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13565"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1439,9 +1570,9 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
-                                        2026-12-17 16:18:54, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
+                                    <time datetime="2026-12-18T01:13:57.000Z">Last updated:
+                                        2026-12-18 01:13:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/b49a60cb37cded183a1a21f82ad296e4ee7b8465">b49a60c</a></time>
                                 </div>
                             </div>
 

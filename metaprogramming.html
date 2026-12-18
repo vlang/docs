@@ -139,6 +139,24 @@
 
                     </div>
                     <div class="nav-group-body">
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#pinning-a-project"> Pinning a project</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#installing-and-switching-versions"> Installing and switching versions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#github-actions"> GitHub Actions</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#docker"> Docker</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#prebuilt-binaries-by-platform"> Prebuilt binaries by platform</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="project-local-compiler-versions-with-.vvmrc.html#migrating-from-oldv"> Migrating from oldv</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -1493,11 +1511,11 @@ fn main() {
 }
 </div>
 <h2 id="compile-time-numeric-behavior">Compile-time numeric behavior <a href="metaprogramming.html#compile-time-numeric-behavior" class="header-anchor" aria-hidden="true">#</a></h2>
-<p>Numeric evaluation follows V's runtime operator and conversion rules, including intermediate
-integer promotion, narrowing at typed boundaries, mixed widths and signs, typed shifts,
+<p>Numeric evaluation follows V's runtime operator and conversion rules, including wrapping of
+<code>i8</code>, <code>u8</code>, <code>i16</code> and <code>u16</code> arithmetic in its own type, mixed widths and signs, typed shifts,
 unsigned division and comparisons, and <code>f32</code> rounding:</p>
 <div class="language-v">fn wide(a u8, b u8) int {
-    return int(a + b)
+    return int(a) + int(b)
 }
 
 fn narrow(a u8, b u8) u8 {
@@ -1608,7 +1626,7 @@ that exist only inside the evaluator cannot escape as results in the generated p
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9510"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9572"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1623,9 +1641,9 @@ that exist only inside the evaluator cannot escape as results in the generated p
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-17T16:18:54.000Z">Last updated:
-                                        2026-12-17 16:18:54, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/65bd64ce88cc1cd2e27f913bae8bbb0873f60269">65bd64c</a></time>
+                                    <time datetime="2026-12-18T01:13:57.000Z">Last updated:
+                                        2026-12-18 01:13:57, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/b49a60cb37cded183a1a21f82ad296e4ee7b8465">b49a60c</a></time>
                                 </div>
                             </div>
 
