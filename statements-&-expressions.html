@@ -1268,7 +1268,8 @@ match os {
 </div>
 <p>A match statement is a shorter way to write a sequence of <code>if - else</code> statements.
 When a matching branch is found, the following statement block will be run.
-The else branch will be run when no other branches match.</p>
+The else branch will be run when no other branches match. Comma-separated case values are
+checked in order and evaluation stops when one matches.</p>
 <p>The subject of <code>match</code> is a full expression; parentheses may enclose only part of it.
 Separate <code>match</code> from a parenthesized subject with whitespace. An adjacent <code>match(...)</code>
 calls a function named <code>match</code>.</p>
@@ -1623,6 +1624,8 @@ println(num) // &quot;10&quot;
 because with the latter it's easy to forget to update the counter and get
 stuck in an infinite loop.</p>
 <p>Here <code>i</code> doesn't need to be declared with <code>mut</code> since it's always going to be mutable by definition.</p>
+<p>An unsigned counter in an inclusive loop stops at its type limit before <code>++</code> or <code>--</code>
+would wrap it. The counter can appear on either side of the comparison.</p>
 <h3 id="labelled-break-&amp;-continue">Labelled break &amp; continue <a href="#labelled-break-&amp;-continue" class="header-anchor" aria-hidden="true">#</a></h3>
 <p><code>break</code> and <code>continue</code> control the innermost <code>for</code> loop by default.
 You can also use <code>break</code> and <code>continue</code> followed by a label name to refer to an outer <code>for</code>
@@ -1853,7 +1856,7 @@ a nested loop, and those do not risk violating memory-safety.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2660"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2663"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1868,9 +1871,9 @@ a nested loop, and those do not risk violating memory-safety.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-18T03:44:45.000Z">Last updated:
-                                        2026-12-18 03:44:45, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/9118ffbc1c261f04b065e324ad2abaa2f5e9ae72">9118ffb</a></time>
+                                    <time datetime="2026-12-19T01:19:22.000Z">Last updated:
+                                        2026-12-19 01:19:22, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/01149d5b090a9809b4c664cc248a430acb1db234">01149d5</a></time>
                                 </div>
                             </div>
 

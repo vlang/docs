@@ -1077,7 +1077,10 @@ amount := Decimal(0.0)
 <h2 id="enums">Enums <a href="type-declarations.html#enums" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>C enum constants can initialize V enum members through <code>C.name</code>, including lowercase C names.
 Flag enum initializers specify bit positions and must be known to the V compiler at compile time;
-Integer casts of known V enum values can supply these positions; C enum constants cannot.</p>
+Integer casts of known V enum values can supply these positions; C enum constants cannot.
+A flag enum without a backing type is stored as a 32-bit <code>int</code>. Its member at bit 31 compares
+equal to the same value held in a variable or parameter, or obtained through <code>$for</code> reflection;
+<code>int(member)</code> gives a negative number for that member.</p>
 <p>Methods on an ordinary enum keep their definitions even when another module declares a
 flag enum with the same type name.</p>
 <p>An enum is a group of constant integer values, each having its own name,
@@ -2315,7 +2318,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5141"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5148"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2330,9 +2333,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-18T03:44:45.000Z">Last updated:
-                                        2026-12-18 03:44:45, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/9118ffbc1c261f04b065e324ad2abaa2f5e9ae72">9118ffb</a></time>
+                                    <time datetime="2026-12-19T01:19:22.000Z">Last updated:
+                                        2026-12-19 01:19:22, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/01149d5b090a9809b4c664cc248a430acb1db234">01149d5</a></time>
                                 </div>
                             </div>
 

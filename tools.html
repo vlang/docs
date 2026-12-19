@@ -1292,11 +1292,13 @@ v install --path &quot;$(v env VMODULES)&quot;
 <p><code>v env NAME</code> fails with an error naming the known settings if the name is not
 one of them. For a bug report, use <code>v doctor</code> instead: it also shows compiler
 versions, git state and C toolchain details.</p>
+<p>C compiler failures are reported locally. To send a report with the primary
+C diagnostic and toolchain metadata, set <code>V_C_ERROR_BUG_REPORT_URL</code> to a report
+endpoint. <code>V_C_ERROR_BUG_REPORT_DISABLED=1</code> disables sending even when a URL is set.</p>
 <p>If the only C compiler errors are missing headers ending in <code>.h</code>, <code>.hh</code>, <code>.hpp</code> or <code>.hxx</code>,
-V prints a dependency hint
-instead of uploading an automatic C compiler bug report. Install the development files that
-provide the named headers or correct your C compiler's include path. The build still fails.
-Other C compilation errors continue through the usual diagnostic and reporting path.</p>
+V prints a local dependency hint and skips reporting even when a URL is configured.
+Install the development files that provide the named headers or correct your C compiler's
+include path. The build still fails.</p>
 <p>On Windows, V disables system loader dialogs for its child processes. A tool with a missing DLL
 can therefore fail without blocking commands such as <code>v doctor</code> on a popup. The tool's exit status
 is still reported normally; install or repair its dependencies to make it usable.</p>
@@ -1423,7 +1425,7 @@ code; use a matched benchmark to verify performance changes.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8441"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8451"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1438,9 +1440,9 @@ code; use a matched benchmark to verify performance changes.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-18T03:44:45.000Z">Last updated:
-                                        2026-12-18 03:44:45, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/9118ffbc1c261f04b065e324ad2abaa2f5e9ae72">9118ffb</a></time>
+                                    <time datetime="2026-12-19T01:19:22.000Z">Last updated:
+                                        2026-12-19 01:19:22, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/01149d5b090a9809b4c664cc248a430acb1db234">01149d5</a></time>
                                 </div>
                             </div>
 

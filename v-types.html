@@ -1309,7 +1309,7 @@ there is no <code>hd</code> or <code>llu</code>.</p>
 <code>0</code> as the padding character instead of the default <code>space</code> character, and <code>+</code> to show
 the sign of decimal integers and floats with a width or precision.
 The <code>+</code> flag may be combined with <code>-</code> and <code>0</code> in any order; left alignment uses trailing
-spaces even when <code>0</code> is also present.</p>
+spaces even when <code>0</code> is also present. Binary interpolation (<code>b</code>) rejects the <code>+</code> flag.</p>
 <blockquote class="tip">
 <p><strong>Note</strong></p>
 <p>V does not currently support the use of <code>'</code> or <code>#</code> as format flags.</p>
@@ -1830,6 +1830,8 @@ even_fn := nums.filter(fn (x int) bool {
 })
 println(even_fn)
 </div>
+<p>When a call supplies the callback to <code>.filter()</code>, the call runs once before the loop.
+The implicit <code>it</code> is only available while evaluating each element's predicate.</p>
 <div class="language-v">words := ['hello', 'world']
 upper := words.map(it.to_upper())
 println(upper) // ['HELLO', 'WORLD']
@@ -2328,9 +2330,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-18T03:44:45.000Z">Last updated:
-                                        2026-12-18 03:44:45, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/9118ffbc1c261f04b065e324ad2abaa2f5e9ae72">9118ffb</a></time>
+                                    <time datetime="2026-12-19T01:19:22.000Z">Last updated:
+                                        2026-12-19 01:19:22, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/01149d5b090a9809b4c664cc248a430acb1db234">01149d5</a></time>
                                 </div>
                             </div>
 
