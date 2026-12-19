@@ -1309,7 +1309,9 @@ there is no <code>hd</code> or <code>llu</code>.</p>
 <code>0</code> as the padding character instead of the default <code>space</code> character, and <code>+</code> to show
 the sign of decimal integers and floats with a width or precision.
 The <code>+</code> flag may be combined with <code>-</code> and <code>0</code> in any order; left alignment uses trailing
-spaces even when <code>0</code> is also present. Binary interpolation (<code>b</code>) rejects the <code>+</code> flag.</p>
+spaces even when <code>0</code> is also present. Binary (<code>b</code>), octal (<code>o</code>), and hexadecimal (<code>x</code>, <code>X</code>)
+interpolation reject the <code>+</code> flag. Omit <code>+</code> to keep the specified base, as in <code>${value:06x}</code>.
+For signed decimal formatting, use <code>d</code> with <code>+</code>, as in <code>${value:+06d}</code>.</p>
 <blockquote class="tip">
 <p><strong>Note</strong></p>
 <p>V does not currently support the use of <code>'</code> or <code>#</code> as format flags.</p>
@@ -1432,9 +1434,16 @@ assert `\u2605`.bytes() == [u8(0xe2), 0x98, 0x85]
 assert `\xe2\x98\x85`.bytes() == [u8(0xe2), 0x98, 0x85]
 assert `\342\230\205`.bytes() == [u8(0xe2), 0x98, 0x85]
 </div>
-<p>Note that <code>rune</code> literals use the same escape syntax as strings, but they can only hold one unicode
-character. Therefore, if your code does not specify a single Unicode character, you will receive an
-error at compile time.</p>
+<p>A <code>rune</code> literal must decode to one Unicode character. In a rune, <code>\e</code> decodes to
+U+001B. An ordinary V string preserves <code>\e</code> as a backslash followed by <code>e</code>. C string
+literals pass <code>\e</code> through to the C compiler, where it is an extension. Use <code>\x1b</code>
+for a portable escape byte in V strings and C strings.</p>
+<div class="language-v">assert '\e'.bytes() == [u8(92), 101]
+assert `\e` == `\x1b`
+assert '\x1b'[0] == 27
+text := c'\x1b'
+assert unsafe { text[0] } == 27
+</div>
 <p>Also remember that strings are indexed as bytes, not runes, so beware:</p>
 <div class="language-v">rocket_string := '🚀'
 assert rocket_string[0] != `🚀`
@@ -2177,7 +2186,25 @@ Casting the map value itself with <code>voidptr(m)</code> is invalid, including 
 <p>Methods and references on map iteration values address the stored element, including nested maps.
 Postfix updates to a mutable map value field, such as <code>m[key].level++</code>, update the stored
 entry and insert a zero value first when the key is absent. The key is evaluated once.
-Internal map methods, such as <code>get</code>, are private and cannot be passed as function values.
+Field updates through nested maps, such as <code>m[outer][inner].count = 21</code>, <code>+=</code>, and <code>++</code>,
+also update the stored entries. A missing outer key first gets an empty inner map. Reads such as
+<code>m[outer][inner].count</code> do not insert keys.</p>
+<div class="language-v">struct Counter {
+mut:
+    count int
+}
+
+fn main() {
+    mut counters := map[string]map[string]Counter{}
+    counters['group']['item'].count = 21
+    counters['other']['item'].count++
+    assert counters['group']['item'].count == 21
+    assert counters['other']['item'].count == 1
+    assert counters['missing']['item'].count == 0
+    assert 'missing' !in counters
+}
+</div>
+<p>Internal map methods, such as <code>get</code>, are private and cannot be passed as function values.
 Use indexing (<code>m[key]</code>) and the public map operations to access entries.</p>
 <p>On the C backend, <code>m.try_put(key, value)</code> updates a mutable map without growing or rehashing
 its storage. Updating an existing entry succeeds even when the map is full. If a new entry
@@ -2330,9 +2357,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T04:33:06.000Z">Last updated:
-                                        2026-12-19 04:33:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/8e217d2bcc4b0566f67a70cc95adc7db525f3e9e">8e217d2</a></time>
+                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
+                                        2026-12-19 12:38:20, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
                                 </div>
                             </div>
 

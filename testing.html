@@ -1189,6 +1189,8 @@ fn test_atoi() ! {
     assert strconv.atoi('one')! == 1 // test will fail
 }
 </div>
+<p>On the C backend, if an option-returning test propagates a Result with <code>!</code>,
+the test failure includes the Result's error message.</p>
 <h2 id="running-tests">Running tests <a href="testing.html#running-tests" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>To run test functions in an individual test file, use <code>v foo_test.v</code>.</p>
 <p>To test an entire module, use <code>v test mymodule</code>. You can also use <code>v test .</code> to test
@@ -1236,7 +1238,7 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7457"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7497"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1251,9 +1253,9 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T04:33:06.000Z">Last updated:
-                                        2026-12-19 04:33:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/8e217d2bcc4b0566f67a70cc95adc7db525f3e9e">8e217d2</a></time>
+                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
+                                        2026-12-19 12:38:20, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
                                 </div>
                             </div>
 

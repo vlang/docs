@@ -1172,6 +1172,10 @@ serializers for any data format. V has compile time <code>if</code> and <code>fo
 <p>Comptime type expressions expose metadata through fields like <code>.idx</code>, <code>.typ</code>,
 <code>.unaliased_typ</code>, <code>.indirections</code>, <code>.key_type</code>, <code>.value_type</code>, <code>.element_type</code>,
 <code>.pointee_type</code>, <code>.payload_type</code>, and <code>.variant_types</code>.</p>
+<p>A generic type's <code>.pointee_type</code> can appear on either side of a <code>$if</code> type comparison
+or as the subject of a <code>$match</code>. It removes one pointer level. The pointee of
+<code>&amp;&amp;int</code> is <code>&amp;int</code>, the pointee of <code>&amp;?int</code> is <code>?int</code>, and the pointee of <code>?&amp;int</code>
+is <code>int</code>.</p>
 <div class="language-v">fn zero_payload[T](x ?T) T {
     return $zero(typeof(x).payload_type)
 }
@@ -1936,7 +1940,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10264"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10307"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1951,9 +1955,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T04:33:06.000Z">Last updated:
-                                        2026-12-19 04:33:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/8e217d2bcc4b0566f67a70cc95adc7db525f3e9e">8e217d2</a></time>
+                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
+                                        2026-12-19 12:38:20, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
                                 </div>
                             </div>
 

@@ -1115,6 +1115,10 @@ Module path segments must not start with <code>@</code>.</p>
 Besides package metadata, <code>v.mod</code> also acts as a relative module anchor:
 V prepends the folder containing <code>v.mod</code> to the module lookup path, so
 files beside or below it can import sibling modules under the same tree.</p>
+<p>When two modules each have a child directory named <code>leaf</code>, a bare <code>import leaf</code>
+in either parent can resolve to its own child. A <code>leaf</code> module at the project
+root takes precedence. You can also import a particular child by its qualified
+path, such as <code>import west.leaf</code>.</p>
 <p>To keep module lookup inside a project, place an empty <code>.v.mod.stop</code> file in
 its root. When V walks upward from a source file, it searches that directory
 but not its parents. The marker also prevents V from selecting a <code>v.mod</code> above
@@ -1189,7 +1193,7 @@ transitively by other modules several times, in the reverse order of the init ca
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4982"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5014"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1204,9 +1208,9 @@ transitively by other modules several times, in the reverse order of the init ca
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T04:33:06.000Z">Last updated:
-                                        2026-12-19 04:33:06, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/8e217d2bcc4b0566f67a70cc95adc7db525f3e9e">8e217d2</a></time>
+                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
+                                        2026-12-19 12:38:20, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
                                 </div>
                             </div>
 
