@@ -1602,6 +1602,42 @@ Its <code>.data()</code> method also accepts immutable values and constants, ret
 <p>Use the returned value: discarding <code>$embed_file</code> as a statement is an error, including
 when it is the fallback value of an unused <code>or</code> expression with nested <code>or</code> blocks.
 Passing it as a call argument consumes the value, even when the call has an <code>or</code> block.</p>
+<h3 id="$embed_dir-and-$embed_files"><code>$embed_dir</code> and <code>$embed_files</code> <a href="conditional-compilation.html#$embed_dir-and-$embed_files" class="header-anchor" aria-hidden="true">#</a></h3>
+<p><code>$embed_dir(&lt;path&gt;)</code> embeds a whole directory, recursively, and returns an
+<a href="https://modules.vlang.io/v.embed_file.html#EmbeddedFS">EmbeddedFS</a>, a read-only
+filesystem of the embedded files:</p>
+<div class="language-v">import io.fs
+import v.embed_file
+
+const assets = $embed_dir('assets')
+
+fn main() {
+    logo := fs.read_file(assets, 'images/logo.png')!
+    println(logo.len)
+    for entry in fs.read_dir(assets, 'images')! {
+        println(entry.name())
+    }
+}
+</div>
+<p><code>$embed_files(&lt;pattern&gt;...)</code> embeds the files matching one or more glob patterns
+instead. <code>*</code>, <code>?</code> and <code>[...]</code> match within one path element, like <code>path.match</code>,
+and a whole <code>**</code> element matches any number of elements. A pattern that names a
+directory matches everything below it. The filesystem is rooted at the common
+literal prefix of the patterns.</p>
+<div class="language-v">const web = $embed_files('web/**/*.html', 'web/**/*.css')
+</div>
+<p>Paths are relative to the source file, and support the same <code>@VEXEROOT</code>,
+<code>@VMODROOT</code>, <code>@DIR</code>, <code>$d</code> and <code>$env</code> compile time parts as <code>$embed_file</code>.</p>
+<p>Names starting with <code>.</code> or <code>_</code> are skipped, including their subdirectories. Pass
+<code>all</code> to include them: <code>$embed_dir('assets', all)</code>. Symbolic links and other
+non-regular files are skipped.</p>
+<p>As with <code>$embed_file</code>, a development build stores the absolute paths and reads
+the contents from disk on first use; <code>-prod</code> (and portable <code>-os cross</code> output)
+embeds the bytes. The list of files is fixed at build time in both: a file added
+to the directory needs a rebuild, while an edited file is re-read in development
+builds.</p>
+<p><code>EmbeddedFS</code> implements the <code>io.fs</code> interfaces (<code>FS</code>, <code>ReadFileFS</code>, <code>ReadDirFS</code>,
+<code>StatFS</code> and <code>SubFS</code>), so every <code>io.fs</code> helper works with it.</p>
 <h3 id="$tmpl-for-embedding-and-parsing-v-template-files"><code>$tmpl</code> for embedding and parsing V template files <a href="conditional-compilation.html#$tmpl-for-embedding-and-parsing-v-template-files" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>V has a simple template language for text and html templates, and they can easily
 be embedded via <code>$tmpl('path/to/template.txt')</code>:
@@ -1940,7 +1976,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10307"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10312"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1955,9 +1991,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
-                                        2026-12-19 12:38:20, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
+                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
+                                        2026-12-19 16:20:15, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
                                 </div>
                             </div>
 

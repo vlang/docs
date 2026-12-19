@@ -5842,6 +5842,11 @@ References to a sum and reference variants refer to different storage:
 | `&Value` | The complete sum, including its selected variant |
 | `Value` with an `&Point` variant | A point allocated separately from the sum |
 
+If `value` already has sum type `Value`, use `&value` to refer to it. In safe code,
+`&Value(value)` is rejected because the cast would point to a copy. To refer to a separate
+copy, assign `copy := value` and take `&copy`. You can still use `&Value(point)` to construct
+a new sum from a declared variant, even when that variant is itself a sum type.
+
 Value and reference variants, including different reference depths, are distinct variants.
 Use the declared variant type in `is`, `as`, and `match`.
 A reference to a selected value borrows that payload's storage. Keep the containing sum alive
@@ -7749,8 +7754,8 @@ no-op and memory is reclaimed in bulk at scope end or process exit.
 Request-scoped work should use `prealloc_scope_begin()` /
 `prealloc_scope_end()` (see `vlib/builtin/README.md`); that scope API is
 `unsafe` because a rewound or freed scope invalidates its pointers.
-`-prealloc` needs `_Thread_local` (bundled tcc is excluded on some CI jobs)
-and macOS support is partial.
+`-prealloc` needs `_Thread_local` (bundled tcc is excluded). Linux, the BSDs
+and Windows run it in CI; macOS is currently build-tested only.
 
 For scoped arenas, use the `arena` module: while an arena is pushed on a
 thread, all V allocations on that thread (strings, arrays, maps, ...) come
@@ -10887,6 +10892,53 @@ Its `.data()` method also accepts immutable values and constants, returning a by
 Use the returned value: discarding `$embed_file` as a statement is an error, including
 when it is the fallback value of an unused `or` expression with nested `or` blocks.
 Passing it as a call argument consumes the value, even when the call has an `or` block.
+
+#### `$embed_dir` and `$embed_files`
+
+`$embed_dir(<path>)` embeds a whole directory, recursively, and returns an
+[EmbeddedFS](https://modules.vlang.io/v.embed_file.html#EmbeddedFS), a read-only
+filesystem of the embedded files:
+
+```v ignore
+import io.fs
+import v.embed_file
+
+const assets = $embed_dir('assets')
+
+fn main() {
+	logo := fs.read_file(assets, 'images/logo.png')!
+	println(logo.len)
+	for entry in fs.read_dir(assets, 'images')! {
+		println(entry.name())
+	}
+}
+```
+
+`$embed_files(<pattern>...)` embeds the files matching one or more glob patterns
+instead. `*`, `?` and `[...]` match within one path element, like `path.match`,
+and a whole `**` element matches any number of elements. A pattern that names a
+directory matches everything below it. The filesystem is rooted at the common
+literal prefix of the patterns.
+
+```v ignore
+const web = $embed_files('web/**/*.html', 'web/**/*.css')
+```
+
+Paths are relative to the source file, and support the same `@VEXEROOT`,
+`@VMODROOT`, `@DIR`, `$d` and `$env` compile time parts as `$embed_file`.
+
+Names starting with `.` or `_` are skipped, including their subdirectories. Pass
+`all` to include them: `$embed_dir('assets', all)`. Symbolic links and other
+non-regular files are skipped.
+
+As with `$embed_file`, a development build stores the absolute paths and reads
+the contents from disk on first use; `-prod` (and portable `-os cross` output)
+embeds the bytes. The list of files is fixed at build time in both: a file added
+to the directory needs a rebuild, while an edited file is re-read in development
+builds.
+
+`EmbeddedFS` implements the `io.fs` interfaces (`FS`, `ReadFileFS`, `ReadDirFS`,
+`StatFS` and `SubFS`), so every `io.fs` helper works with it.
 
 #### `$tmpl` for embedding and parsing V template files
 

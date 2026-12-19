@@ -1611,6 +1611,10 @@ copy behavior; it does not recursively clone objects reached through references 
 </tr>
 </tbody>
 </table>
+<p>If <code>value</code> already has sum type <code>Value</code>, use <code>&amp;value</code> to refer to it. In safe code,
+<code>&amp;Value(value)</code> is rejected because the cast would point to a copy. To refer to a separate
+copy, assign <code>copy := value</code> and take <code>&amp;copy</code>. You can still use <code>&amp;Value(point)</code> to construct
+a new sum from a declared variant, even when that variant is itself a sum type.</p>
 <p>Value and reference variants, including different reference depths, are distinct variants.
 Use the declared variant type in <code>is</code>, <code>as</code>, and <code>match</code>.
 A reference to a selected value borrows that payload's storage. Keep the containing sum alive
@@ -2335,9 +2339,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
-                                        2026-12-19 12:38:20, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
+                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
+                                        2026-12-19 16:20:15, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
                                 </div>
                             </div>
 

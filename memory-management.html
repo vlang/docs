@@ -1091,8 +1091,8 @@ no-op and memory is reclaimed in bulk at scope end or process exit.
 Request-scoped work should use <code>prealloc_scope_begin()</code> /
 <code>prealloc_scope_end()</code> (see <code>vlib/builtin/README.md</code>); that scope API is
 <code>unsafe</code> because a rewound or freed scope invalidates its pointers.
-<code>-prealloc</code> needs <code>_Thread_local</code> (bundled tcc is excluded on some CI jobs)
-and macOS support is partial.</p>
+<code>-prealloc</code> needs <code>_Thread_local</code> (bundled tcc is excluded). Linux, the BSDs
+and Windows run it in CI; macOS is currently build-tested only.</p>
 <p>For scoped arenas, use the <code>arena</code> module: while an arena is pushed on a
 thread, all V allocations on that thread (strings, arrays, maps, ...) come
 from it, and they are released together by <code>reset()</code> or <code>free()</code>. This keeps
@@ -1422,7 +1422,7 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7710"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7715"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1437,9 +1437,9 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T12:38:20.000Z">Last updated:
-                                        2026-12-19 12:38:20, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/57b2f6b1301f6847a00877768988d7b501f2f046">57b2f6b</a></time>
+                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
+                                        2026-12-19 16:20:15, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
                                 </div>
                             </div>
 
