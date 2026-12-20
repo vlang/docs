@@ -1246,6 +1246,29 @@ alignment and symbol directives <code>.align</code>, <code>.p2align</code>, <cod
 <code>.p2align 1, 0x41</code>, whose fill can be a prefix of the next instruction, stop both checks for that
 template, and so does a <code>{</code>, as in a <code>{att|intel}</code> alternative, or a <code>//</code> comment. Neither check
 runs in a generic function in a normal build.</p>
+<p>In amd64 raw blocks of either syntax, the compiler also reports a block whose operands and clobbers
+need more registers at once than a class has: more than 4 of <code>rax</code>, <code>rbx</code>, <code>rcx</code> and <code>rdx</code>, which
+<code>Q</code> allows, more than 7 of those and <code>rsi</code>, <code>rdi</code> and <code>rbp</code>, which <code>R</code> allows, or more than 15
+general-purpose registers, all but <code>rsp</code>. When the template ends, each output and each clobber holds
+a register of its own. When it starts, so do each clobber, each early-clobber (<code>&amp;</code>) output, and each
+register that an input or an in-out (<code>+</code>) output is fixed to. Each distinct integer literal that an
+input binds needs a register then too, but may share one with a fixed input or in-out output, which
+may hold the same value. An in-out output that is neither fixed to one register nor early-clobber
+may share with a fixed input or a literal in the same way, and a plain output with any input, so
+both count only at the end: 15 outputs and 15 different literal inputs fit. Only an operand whose
+constraint holds nothing but the letters <code>r</code>, <code>q</code>, <code>Q</code>, <code>R</code>, <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code>, <code>S</code> and <code>D</code>, with
+<code>=</code>, <code>+</code> and <code>&amp;</code>, is counted, or one without a constraint. A constraint that also allows memory or a
+constant, such as <code>rm</code> or <code>g</code>, a match to an output, <code>A</code>, <code>U</code>, <code>l</code>, a braced register name, or a
+second alternative is not counted, nor is an input bound to a variable unless its constraint fixes
+it to one register, as its value may equal another input's, nor a clobber given by number. So no
+report does not prove that a block builds: without optimization, or with a frame pointer, <code>rbp</code> is
+not free and only 14 fit. Some builds accept a block that this check reports: GCC and clang with
+<code>-mapxf -mapx-inline-asm-use-gpr32</code> let <code>r</code> use <code>r16</code> to <code>r31</code> as well, and tcc lets <code>R</code> use any
+register. A C compiler also accepts one that it drops before it assigns registers: a block under <code>if false</code>, or, with optimization, a block without <code>volatile</code> whose outputs are never read. clang
+accepts too many outputs or literal inputs of a constraint that lists several pinned registers, such
+as <code>=abcd</code>, but puts them all in one register, where they overwrite each other. Like the checks
+above, this one covers a function that is never called, but does not run in a generic function in a
+normal build.</p>
 <p>For a loop over a V buffer, bind a pointer and a block count as read-write register operands, bump
 the pointer inside the template, and decrement the count until it reaches zero:</p>
 <div class="language-v">mut ptr := data.data
@@ -1573,9 +1596,9 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-20T04:39:39.000Z">Last updated:
-                                        2026-12-20 04:39:39, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/3d3c96b1f7ac4cdb0cc9a78ad85fc7126661596c">3d3c96b</a></time>
+                                    <time datetime="2026-12-20T11:38:51.000Z">Last updated:
+                                        2026-12-20 11:38:51, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/5ffa8765aa6a4b73d1defebe634b172dfa57c739">5ffa876</a></time>
                                 </div>
                             </div>
 
