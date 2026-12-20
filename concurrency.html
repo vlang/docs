@@ -262,6 +262,9 @@
                         <a class="nav-entry-link" href="v-types.html#primitive-types"> Primitive types</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="v-types.html#arbitrary-width-integers"> Arbitrary-width integers</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="v-types.html#128-bit-integers"> 128-bit integers</a>
                     </div>
                     <div class="nav-entry">
@@ -1246,6 +1249,10 @@ fn main() {
     }
 }
 </div>
+<p>Sending a value through a channel can preserve references to its backing storage.
+For example, arrays nested in the sent value can still share elements with the
+sender. Synchronize later access to those elements or make independent copies
+before sending if both goroutines need to modify them.</p>
 <h3 id="buffered-channels">Buffered Channels <a href="concurrency.html#buffered-channels" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>Buffered channels allow you to push multiple items without blocking,
 as long as the buffer is not full:</p>
@@ -1672,7 +1679,7 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6685"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6783"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1687,9 +1694,9 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
-                                        2026-12-19 16:20:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
+                                    <time datetime="2026-12-20T00:35:36.000Z">Last updated:
+                                        2026-12-20 00:35:36, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/eb477213091c327f4c15fd2c3755a97769fb007b">eb47721</a></time>
                                 </div>
                             </div>
 

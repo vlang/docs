@@ -262,6 +262,9 @@
                         <a class="nav-entry-link" href="v-types.html#primitive-types"> Primitive types</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="v-types.html#arbitrary-width-integers"> Arbitrary-width integers</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="v-types.html#128-bit-integers"> 128-bit integers</a>
                     </div>
                     <div class="nav-entry">
@@ -1535,7 +1538,10 @@ that element, including when its struct type comes from another module.
 When iterating a reference to a map (<code>for key, value in &amp;m</code>), values with ordinary element types
 are pointers to their entries. Assigning one to another variable preserves its reference to the
 same entry. If the map element is already a pointer or an optional, the loop value keeps that
-element type instead.
+element type instead.</p>
+<p>On the C backend, a mutable optional loop value obtained through a local map
+reference is a copy. Assigning to the loop value updates the copy. Iterate over
+the map value itself to replace the stored option.
 A pointer to a nested array or map remains a reference container when iterated again,
 including through parentheses or a closure capture.
 Fixed-array map values also refer to their entry storage, so changes through the reference update
@@ -1787,6 +1793,11 @@ a function scope, so it was executed when the function itself returned. Sometime
 need to defer a statement to execute right at the function end (like the above), even
 if you are inside an inner scope (deep inside an <code>if</code> or <code>for</code>).</p>
 <p>For these more rare cases, you can use: <code>defer(fn) {}</code> instead of just <code>defer {}</code>.</p>
+<p>When a loop reaches a <code>defer(fn)</code> block several times, it runs that block once per
+registration at function exit. Registrations of one block run together, in reverse
+source order of the blocks. Each execution reads its bindings at function exit.
+For example, registering an <code>a</code> block and then a <code>b</code> block on each of two loop
+iterations runs the blocks in the order <code>b, b, a, a</code>.</p>
 <h3 id="recovering-from-panics">Recovering from panics <a href="statements-&-expressions.html#recovering-from-panics" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>On supported C backend targets (the default), in a program that calls
 <code>recover()</code>, a panic runs the pending <code>defer</code> blocks of every function on the
@@ -1856,7 +1867,7 @@ a nested loop, and those do not risk violating memory-safety.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2695"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L2776"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1871,9 +1882,9 @@ a nested loop, and those do not risk violating memory-safety.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
-                                        2026-12-19 16:20:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
+                                    <time datetime="2026-12-20T00:35:36.000Z">Last updated:
+                                        2026-12-20 00:35:36, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/eb477213091c327f4c15fd2c3755a97769fb007b">eb47721</a></time>
                                 </div>
                             </div>
 

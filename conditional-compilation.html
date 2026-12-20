@@ -262,6 +262,9 @@
                         <a class="nav-entry-link" href="v-types.html#primitive-types"> Primitive types</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="v-types.html#arbitrary-width-integers"> Arbitrary-width integers</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="v-types.html#128-bit-integers"> 128-bit integers</a>
                     </div>
                     <div class="nav-entry">
@@ -1192,7 +1195,8 @@ fn main() {
 <h3 id=".fields"><h4 id="comptime-fields">.fields</h4> <a href="#.fields" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>You can iterate over struct fields using <code>.fields</code>, it also works with generic types
 (e.g. <code>T.fields</code>) and generic arguments (e.g. <code>param.fields</code> where <code>fn gen[T](param T) {</code>).</p>
-<p>Each field's <code>.attrs</code> is an array of strings. Inside the reflection loop, you can use
+<p>Each field's <code>.attrs</code> is an array of strings, deprecated in favour of the typed
+<code>.attributes</code> view (see <a href="#comptime-attrs">.attributes</a>). Inside the reflection loop, you can use
 <code>for attr in field.attrs</code> or <code>for index, attr in field.attrs</code> to process these strings at runtime,
 including calls such as <code>attr.split_any(':')</code>. The index has type <code>int</code>.</p>
 <div class="language-v">struct User {
@@ -1976,7 +1980,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10312"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10415"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1991,9 +1995,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
-                                        2026-12-19 16:20:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
+                                    <time datetime="2026-12-20T00:35:36.000Z">Last updated:
+                                        2026-12-20 00:35:36, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/eb477213091c327f4c15fd2c3755a97769fb007b">eb47721</a></time>
                                 </div>
                             </div>
 

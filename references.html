@@ -262,6 +262,9 @@
                         <a class="nav-entry-link" href="v-types.html#primitive-types"> Primitive types</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="v-types.html#arbitrary-width-integers"> Arbitrary-width integers</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="v-types.html#128-bit-integers"> 128-bit integers</a>
                     </div>
                     <div class="nav-entry">
@@ -1072,6 +1075,8 @@ Parentheses around a concrete value or pointer also work when assigning or retur
 or result interface; the conversion is applied once.</p>
 <p>Returning a stored pointer field returns that pointer value. It does not borrow the storage of
 the containing struct, unlike taking the address of one of its fields.</p>
+<p>With the C backend's default memory management, a local struct whose implicit
+reference can escape through a returned call stays alive after its function returns.</p>
 <p>For a field declared as <code>letter ?rune</code>, <code>field := &amp;token.letter</code> takes the address of the
 whole option. The pointer has type <code>&amp;?rune</code> and remains valid when the field holds <code>none</code>.
 Use <code>if letter := *field { ... }</code> to read the payload. A guard on <code>field</code> itself is invalid
@@ -1107,6 +1112,9 @@ fn (foo &amp;Foo) bar() {
 </div>
 <p><code>foo</code> is still immutable and can't be changed. For that,
 <code>(mut foo Foo)</code> must be used.</p>
+<p>When a returned call borrows a constant struct through an implicit reference
+parameter of the same pointer type, it uses the constant's address. This is
+the same storage as when the caller uses an explicit <code>&amp;</code>.</p>
 <p>When immutable reference parameters to structs are compared with <code>==</code> or <code>!=</code>,
 V compares their addresses, not their fields. Dereference the parameters explicitly
 to compare their values instead:</p>
@@ -1150,7 +1158,7 @@ For example, a generic tree structure definition would look like this:</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4666"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4757"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1165,9 +1173,9 @@ For example, a generic tree structure definition would look like this:</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-19T16:20:15.000Z">Last updated:
-                                        2026-12-19 16:20:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/557e84758fdb3e86ce52b6878976c84dc4b30d1d">557e847</a></time>
+                                    <time datetime="2026-12-20T00:35:36.000Z">Last updated:
+                                        2026-12-20 00:35:36, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/eb477213091c327f4c15fd2c3755a97769fb007b">eb47721</a></time>
                                 </div>
                             </div>
 
