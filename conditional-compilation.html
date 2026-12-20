@@ -1196,7 +1196,7 @@ fn main() {
 <p>You can iterate over struct fields using <code>.fields</code>, it also works with generic types
 (e.g. <code>T.fields</code>) and generic arguments (e.g. <code>param.fields</code> where <code>fn gen[T](param T) {</code>).</p>
 <p>Each field's <code>.attrs</code> is an array of strings, deprecated in favour of the typed
-<code>.attributes</code> view (see <a href="#comptime-attrs">.attributes</a>). Inside the reflection loop, you can use
+<code>.attributes</code> view (see <code>.attributes</code> below). Inside the reflection loop, you can use
 <code>for attr in field.attrs</code> or <code>for index, attr in field.attrs</code> to process these strings at runtime,
 including calls such as <code>attr.split_any(':')</code>. The index has type <code>int</code>.</p>
 <div class="language-v">struct User {
@@ -1980,7 +1980,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10415"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10417"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1995,9 +1995,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-20T00:35:36.000Z">Last updated:
-                                        2026-12-20 00:35:36, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/eb477213091c327f4c15fd2c3755a97769fb007b">eb47721</a></time>
+                                    <time datetime="2026-12-20T04:39:39.000Z">Last updated:
+                                        2026-12-20 04:39:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3d3c96b1f7ac4cdb0cc9a78ad85fc7126661596c">3d3c96b</a></time>
                                 </div>
                             </div>
 

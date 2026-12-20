@@ -1220,7 +1220,9 @@ fn main() {
         'sqr':  sqr
         'cube': cube
     }
-    println(fns_map['cube'](2)) // &quot;8&quot;
+    // Reading a function from a map needs an `or {}` block for a missing key:
+    cube_fn := fns_map['cube'] or { panic('missing function') }
+    println(cube_fn(2)) // &quot;8&quot;
 }
 </div>
 <h2 id="lambda-expressions">Lambda expressions <a href="functions-2.html#lambda-expressions" class="header-anchor" aria-hidden="true">#</a></h2>
@@ -1359,9 +1361,9 @@ The only guarantee is that 600 (from the body of <code>f</code>) will be printed
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-20T00:35:36.000Z">Last updated:
-                                        2026-12-20 00:35:36, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/eb477213091c327f4c15fd2c3755a97769fb007b">eb47721</a></time>
+                                    <time datetime="2026-12-20T04:39:39.000Z">Last updated:
+                                        2026-12-20 04:39:39, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/3d3c96b1f7ac4cdb0cc9a78ad85fc7126661596c">3d3c96b</a></time>
                                 </div>
                             </div>
 
