@@ -1116,6 +1116,14 @@ default, changes no semantics of valid accesses, and is meant for tests, fuzzing
 and hardening builds. It composes with <code>-gc none</code> and with sanitizer flags
 (<code>-cflags -fsanitize=address</code>), overrides <code>-no-bounds-checking</code>, and does not
 affect <code>C.</code> calls, which stay outside V's bounds information.</p>
+<p>With the C backend and <code>-gc none</code>, the mode also checks manual memory
+management: V allocations are tracked, so double frees, invalid frees and
+use-after-free accesses panic instead of corrupting memory, and indexing also
+validates the final address against the tracked allocation, so a corrupted or
+torn array or string header cannot turn the length check into an out-of-bounds
+access. The native backends (<code>-b amd64</code>, <code>-b arm64</code>) currently keep the index
+bounds checks only and print a warning about the checks that are not enforced
+there yet.</p>
 <p>Pointer field accesses (<code>p.field</code>) are validated against the tracked allocation
 too, so reading or writing a field after <code>free</code> panics instead of touching stale
 memory.</p>
@@ -1144,9 +1152,9 @@ This is work in progress.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-21T03:57:18.000Z">Last updated:
-                                        2026-12-21 03:57:18, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/28583df58613b7de7a5f7c0b46eea0259d504478">28583df</a></time>
+                                    <time datetime="2026-12-22T04:34:53.000Z">Last updated:
+                                        2026-12-22 04:34:53, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/1655befe4a9a53229e3cdbde45efe22bd0921068">1655bef</a></time>
                                 </div>
                             </div>
 
