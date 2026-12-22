@@ -2153,7 +2153,8 @@ constant length. You cannot append elements to them, nor shrink them.
 You can only modify their elements in place.</p>
 <p>Assigning a fixed size array to a new variable copies its elements. For example, given an
 immutable <code>a</code> of type <code>[4]u16</code>, you can change <code>b[0]</code> after <code>mut b := a</code> without changing <code>a[0]</code>.
-Elements that contain references can still share the data they point to.</p>
+Elements that contain references can still share the data they point to.
+Equality compares floating-point elements by value, so positive and negative zero compare equal.</p>
 <p>A type alias for a fixed size array accepts the same <code>init:</code> field as the underlying type.</p>
 <p>Fixed size arrays support <code>first()</code> and <code>last()</code> to read their first and last elements.
 Iteration preserves the complete element type, including pointers to generic structs.
@@ -2427,9 +2428,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-22T04:28:53.000Z">Last updated:
-                                        2026-12-22 04:28:53, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ee596363d57d1dc38024a7f8560057dcf9a17632">ee59636</a></time>
+                                    <time datetime="2026-12-22T10:50:47.000Z">Last updated:
+                                        2026-12-22 10:50:47, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/bfcb77e06dc7cf16fa2b49d6e1dfd219361662b9">bfcb77e</a></time>
                                 </div>
                             </div>
 
