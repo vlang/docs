@@ -1063,6 +1063,10 @@
                         <main class="v-doc">
                             <h1 class="main">Cross compilation</h1>
 <p>Cross compilation is supported for Windows, Linux and FreeBSD.</p>
+<p>Cross-compiled executables run without Boehm GC, except for Linux amd64 executables built
+on macOS, for which V compiles its bundled collector. For every other target, an explicit
+Boehm <code>-gc</code> mode is rejected, and the default prints a warning. Build natively for the target
+to keep the collector.</p>
 <p>To cross compile your project simply run:</p>
 <pre><code class="language-shell">v -os windows .
 </code></pre>
@@ -1207,9 +1211,9 @@ with <code>-D__V_HEADERLESS_LIBC=0</code> to use it on a 64-bit one too.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-22T10:50:47.000Z">Last updated:
-                                        2026-12-22 10:50:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/bfcb77e06dc7cf16fa2b49d6e1dfd219361662b9">bfcb77e</a></time>
+                                    <time datetime="2026-12-22T18:09:15.000Z">Last updated:
+                                        2026-12-22 18:09:15, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/36488b2403496035e692a15ab906b1ce449317a5">36488b2</a></time>
                                 </div>
                             </div>
 
