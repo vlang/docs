@@ -1220,7 +1220,11 @@ full command list.</p>
 db.columns('users')! // column names for a table
 db.schema('users')!  // CREATE statement(s)
 db.db_size()!        // file size in bytes
+db.to_bytes()!       // serialize the main database to a byte image
 </div>
+<p>A database can also be reopened from such a byte image with
+<code>sqlite.connect_from_bytes(bytes)</code>, which returns a writable in-memory
+database owning a copy of the image; no database file is needed.</p>
 <h2 id="using-the-sqlite-vpm-package">Using the <code>sqlite</code> VPM package <a href="orm.html#using-the-sqlite-vpm-package" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>V also maintains the <a href="https://vpm.vlang.io/packages/sqlite"><code>sqlite</code></a> VPM package.
 It wraps an SQLite amalgamation, but otherwise has the same API as <code>db.sqlite</code>.</p>
@@ -1258,9 +1262,9 @@ in addition to your own code.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-23T05:19:04.000Z">Last updated:
-                                        2026-12-23 05:19:04, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/b9408f6282d315713ef8b8aa3952654ea93b571f">b9408f6</a></time>
+                                    <time datetime="2026-12-23T15:36:32.000Z">Last updated:
+                                        2026-12-23 15:36:32, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/b7989f37007811d281d522dca2c49afa36ea5764">b7989f3</a></time>
                                 </div>
                             </div>
 
