@@ -1214,6 +1214,7 @@ For each dependency, the lockfile records:</p>
 commit time and the short SHA, like <code>v0.0.0-20240102150405-0123456789ab</code></li>
 <li><code>revision</code>: the full SHA of the installed commit</li>
 <li><code>url</code>: the source the package was cloned from</li>
+<li><code>hash</code>: the SHA256 of the content of the package, without VCS metadata</li>
 </ul>
 <p>Without a lock entry, <code>v install</code> updates an already installed dependency to its
 latest revision. With one, it installs the locked revision instead, and puts an
@@ -1222,6 +1223,9 @@ revision first when needed. A dependency whose string in <code>v.mod</code>, or 
 source, no longer matches its entry is resolved anew, and its entry is replaced.
 <code>v install --locked</code> fails instead of resolving anything anew, e.g. to check in
 CI that the lockfile is complete and up to date.</p>
+<p><code>v install</code> also fails when the files of an installed dependency do not match the
+recorded <code>hash</code>, even if its checkout is at the locked revision. Run <code>v install -f</code>
+in the project directory to replace it with the locked content.</p>
 <p>To move a locked dependency forward, run <code>v update [package]</code> or <code>v upgrade</code>
 inside the project: the installed checkout moves to the latest revision of the
 default branch of its source, and its lock entry is rewritten. Dependencies
@@ -1326,7 +1330,7 @@ to allow for a better search experience.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9082"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L9080"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1341,9 +1345,9 @@ to allow for a better search experience.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-22T18:09:15.000Z">Last updated:
-                                        2026-12-22 18:09:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/36488b2403496035e692a15ab906b1ce449317a5">36488b2</a></time>
+                                    <time datetime="2026-12-23T04:38:52.000Z">Last updated:
+                                        2026-12-23 04:38:52, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/53e14cb3cf57a6c8647bd6980fb44dc5bfdd9f44">53e14cb</a></time>
                                 </div>
                             </div>
 

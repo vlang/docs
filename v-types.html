@@ -1921,10 +1921,8 @@ processed in filter/map methods.</p>
 <p>User-defined struct methods named <code>map</code> keep their declared return type, including when chained.
 Additionally, <code>.any()</code> and <code>.all()</code> can be used to conveniently test
 for elements that satisfy a condition.</p>
-<p>Predicate evaluation can depend on the backend. The default C backend evaluates
-each element's predicate. With <code>-b fastc</code>, <code>.any()</code> stops at the first match and
-<code>.all()</code> stops at the first rejection. Use predicates without side effects for
-consistent behavior across backends.</p>
+<p>The default C and FastC backends evaluate the predicate for every element, even
+when an earlier element has already determined the result of <code>.any()</code> or <code>.all()</code>.</p>
 <div class="language-v">nums := [1, 2, 3]
 println(nums.any(it == 2)) // true
 println(nums.all(it &gt;= 2)) // false
@@ -2428,9 +2426,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-22T18:09:15.000Z">Last updated:
-                                        2026-12-22 18:09:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/36488b2403496035e692a15ab906b1ce449317a5">36488b2</a></time>
+                                    <time datetime="2026-12-23T04:38:52.000Z">Last updated:
+                                        2026-12-23 04:38:52, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/53e14cb3cf57a6c8647bd6980fb44dc5bfdd9f44">53e14cb</a></time>
                                 </div>
                             </div>
 

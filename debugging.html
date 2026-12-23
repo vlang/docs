@@ -1186,10 +1186,9 @@ ARM64 floating-point comparisons with NaN return false for <code>==</code>, <cod
 and true for <code>!=</code>.
 ARM64 builds reject native source files included with <code>#include</code>, <code>#insert</code>, <code>#preinclude</code>, or
 <code>#postinclude</code>, because its linker cannot link those sources yet. Use the C backend for them.
-ARM64 knows a fixed set of platform C constants. When producing a macOS ARM64 executable,
-it can ask the C toolchain for additional constants from the build's C includes and flags.
-Use the C backend if the native executable build still reports an unresolved C constant.
-Standalone ARM64 object output uses the known constants available to the native backend.
+ARM64 knows a fixed set of platform C constants. For macOS ARM64 executables and
+standalone objects, it can also ask the C toolchain for constants from the build's
+C includes and flags. Use the C backend if a constant still cannot be resolved.
 The supported set includes the memory-order and pthread compatibility constants used by
 V's synchronization runtime.
 The supported signal and terminal constants also include <code>C.SIGSTOP</code> and <code>C.BRKINT</code>.
@@ -1238,7 +1237,7 @@ String literals in these calls use V escape sequences and must decode to valid U
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12741"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12749"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1253,9 +1252,9 @@ String literals in these calls use V escape sequences and must decode to valid U
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-22T18:09:15.000Z">Last updated:
-                                        2026-12-22 18:09:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/36488b2403496035e692a15ab906b1ce449317a5">36488b2</a></time>
+                                    <time datetime="2026-12-23T04:38:52.000Z">Last updated:
+                                        2026-12-23 04:38:52, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/53e14cb3cf57a6c8647bd6980fb44dc5bfdd9f44">53e14cb</a></time>
                                 </div>
                             </div>
 

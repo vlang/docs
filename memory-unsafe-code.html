@@ -1121,9 +1121,13 @@ management: V allocations are tracked, so double frees, invalid frees and
 use-after-free accesses panic instead of corrupting memory, and indexing also
 validates the final address against the tracked allocation, so a corrupted or
 torn array or string header cannot turn the length check into an out-of-bounds
-access. The native backends (<code>-b amd64</code>, <code>-b arm64</code>) currently keep the index
-bounds checks only and print a warning about the checks that are not enforced
-there yet.</p>
+access. The native backends (<code>-b amd64</code>, <code>-b arm64</code>) also use the checked
+allocator, but pointer access checks (<code>p[i]</code>, <code>*p</code>, <code>p.field</code>) are still only
+enforced by the C backend. Native builds with a garbage collector, <code>-prealloc</code>
+or <code>-freestanding</code> keep the index bounds checks only.</p>
+<p>Explicit <code>C.malloc</code> and <code>C.free</code> calls keep using the C heap and are not
+tracked. Free such memory with <code>C.free</code>: passing it to V's <code>free</code> panics, unless
+the program is built with <code>-d checked_unsafe_allow_foreign_free</code>.</p>
 <p>Pointer field accesses (<code>p.field</code>) are validated against the tracked allocation
 too, so reading or writing a field after <code>free</code> panics instead of touching stale
 memory.</p>
@@ -1137,7 +1141,7 @@ This is work in progress.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11665"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11668"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1152,9 +1156,9 @@ This is work in progress.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-22T18:09:15.000Z">Last updated:
-                                        2026-12-22 18:09:15, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/36488b2403496035e692a15ab906b1ce449317a5">36488b2</a></time>
+                                    <time datetime="2026-12-23T04:38:52.000Z">Last updated:
+                                        2026-12-23 04:38:52, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/53e14cb3cf57a6c8647bd6980fb44dc5bfdd9f44">53e14cb</a></time>
                                 </div>
                             </div>
 
