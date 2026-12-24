@@ -1115,22 +1115,33 @@ panics instead of reading or writing adjacent memory. The mode is off by
 default, changes no semantics of valid accesses, and is meant for tests, fuzzing
 and hardening builds. It composes with <code>-gc none</code> and with sanitizer flags
 (<code>-cflags -fsanitize=address</code>), overrides <code>-no-bounds-checking</code>, and does not
-affect <code>C.</code> calls, which stay outside V's bounds information.</p>
+affect <code>C.</code> calls, except for the native backend checks described below.</p>
 <p>With the C backend and <code>-gc none</code>, the mode also checks manual memory
 management: V allocations are tracked, so double frees, invalid frees and
 use-after-free accesses panic instead of corrupting memory, and indexing also
 validates the final address against the tracked allocation, so a corrupted or
 torn array or string header cannot turn the length check into an out-of-bounds
 access. The native backends (<code>-b amd64</code>, <code>-b arm64</code>) also use the checked
-allocator, but pointer access checks (<code>p[i]</code>, <code>*p</code>, <code>p.field</code>) are still only
-enforced by the C backend. Native builds with a garbage collector, <code>-prealloc</code>
-or <code>-freestanding</code> keep the index bounds checks only.</p>
+allocator, and validate pointer indexing and dereferences (<code>p[i]</code>, <code>*p</code>)
+against it, so an out-of-bounds or use-after-free pointer access panics instead
+of touching adjacent or stale memory. Native builds with a garbage collector,
+<code>-prealloc</code> or <code>-freestanding</code> keep the index bounds checks only.</p>
 <p>Explicit <code>C.malloc</code> and <code>C.free</code> calls keep using the C heap and are not
 tracked. Free such memory with <code>C.free</code>: passing it to V's <code>free</code> panics, unless
 the program is built with <code>-d checked_unsafe_allow_foreign_free</code>.</p>
-<p>Pointer field accesses (<code>p.field</code>) are validated against the tracked allocation
-too, so reading or writing a field after <code>free</code> panics instead of touching stale
-memory.</p>
+<p>The C backend validates pointer field accesses (<code>p.field</code>) against the tracked
+allocation too, so reading or writing a field after <code>free</code> panics instead of
+touching stale memory. The native backends do not check them yet.</p>
+<p>The native backends also check the buffer arguments of well-known C calls:
+<code>memcpy</code>, <code>memmove</code>, <code>memset</code>, <code>memcmp</code>, <code>strncpy</code>, <code>snprintf</code>, <code>vsnprintf</code>,
+<code>read</code>, <code>pread</code>, <code>write</code>, <code>pwrite</code>, <code>recv</code>, <code>recvfrom</code>, <code>send</code>, <code>sendto</code>,
+<code>fread</code>, <code>fwrite</code>, <code>fgets</code>, <code>getcwd</code> and <code>readlink</code>.</p>
+<p>Indirect calls panic on the native backends when the target cannot be a function:
+a null or very low address, a V allocation, a V global, or an address inside the
+body of a V function. Every other target is accepted, including closures, C
+functions and functions found at run time with <code>dl.sym</code>.</p>
+<p>The checks are best effort: C libraries stay unchecked and a pointer read back
+from memory has lost its origin.</p>
 <blockquote class="tip">
 <p>[!NOTE]
 This is work in progress.</p>
@@ -1156,9 +1167,9 @@ This is work in progress.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-23T15:36:32.000Z">Last updated:
-                                        2026-12-23 15:36:32, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/b7989f37007811d281d522dca2c49afa36ea5764">b7989f3</a></time>
+                                    <time datetime="2026-12-23T22:34:30.000Z">Last updated:
+                                        2026-12-23 22:34:30, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/9ba3fa6867a622f20b8c0e59ccd463e911ddd9a3">9ba3fa6</a></time>
                                 </div>
                             </div>
 
