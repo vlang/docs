@@ -1079,7 +1079,8 @@ so this is opt-in because queue contention can cost more than it saves on small 
 GreenTea span queue (<code>-d vgc_greentea</code>) remains single-threaded.
 <code>-d vgc_mark_stats</code> makes the default marker update the mark-phase counters returned by
 <code>vgc_mark_stats()</code>; without it (and without <code>-d vgc_greentea</code>) they stay zero, so the default
-collector does not pay for them.</p>
+collector does not pay for them.
+<code>-d vgc_phase_stats</code> makes every collection print the time of its phases to stderr, in nanoseconds.</p>
 <p>The second way is autofree, it can be enabled with <code>-autofree</code>. It takes care of most objects
 (~90-100%): the compiler inserts necessary free calls automatically during compilation.
 Remaining small percentage of objects is freed via GC. The developer doesn't need to change
@@ -1440,9 +1441,9 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-24T03:02:08.000Z">Last updated:
-                                        2026-12-24 03:02:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/74cec6a081c609dacd25f7b52424eee1813cb3f1">74cec6a</a></time>
+                                    <time datetime="2026-12-24T06:43:43.000Z">Last updated:
+                                        2026-12-24 06:43:43, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/885986e21eb95ca907ef93d126d35190bf69ff94">885986e</a></time>
                                 </div>
                             </div>
 
