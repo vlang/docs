@@ -1081,6 +1081,15 @@ GreenTea span queue (<code>-d vgc_greentea</code>) remains single-threaded.
 <code>vgc_mark_stats()</code>; without it (and without <code>-d vgc_greentea</code>) they stay zero, so the default
 collector does not pay for them.
 <code>-d vgc_phase_stats</code> makes every collection print the time of its phases to stderr, in nanoseconds.</p>
+<p>Programs built with <code>-gc vgc</code> read two environment variables at startup. Both accept decimal
+digits only. Missing, malformed or out-of-range values use the corresponding default.</p>
+<ul>
+<li><code>VGC_PERCENT</code> sets the allowed growth as a percentage of the live heap, from 0 to 2147483647.
+The default of 100 doubles the live size to set the next collection threshold. A value of 0
+allows no growth beyond the live size, subject to the minimum threshold.</li>
+<li><code>VGC_MIN_HEAP</code> sets the initial and minimum collection threshold in bytes, from 0 to
+18446744073709551615. The default is 268435456 (256 MiB). Set it to 0 to remove the minimum.</li>
+</ul>
 <p>The second way is autofree, it can be enabled with <code>-autofree</code>. It takes care of most objects
 (~90-100%): the compiler inserts necessary free calls automatically during compilation.
 Remaining small percentage of objects is freed via GC. The developer doesn't need to change
@@ -1441,9 +1450,9 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-24T17:38:47.000Z">Last updated:
-                                        2026-12-24 17:38:47, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/7c7c02342aabbc17b13f3e9ac9afa80c509aabea">7c7c023</a></time>
+                                    <time datetime="2026-12-25T04:30:43.000Z">Last updated:
+                                        2026-12-25 04:30:43, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/37376c532285e507dc53e8d20fafd499a8d537a4">37376c5</a></time>
                                 </div>
                             </div>
 
