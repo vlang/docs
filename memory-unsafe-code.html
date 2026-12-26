@@ -678,9 +678,6 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
-                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
-                    </div>
-                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -1113,10 +1110,6 @@ assert unsafe { q[-1] } == 3 // The preceding element still belongs to values.
 so that the reason for using <code>unsafe</code> is as clear as possible. Generally any code
 you think is memory-safe should not be inside an <code>unsafe</code> block, so the compiler
 can verify it.</p>
-<p><code>v vet -u</code> reports <code>unsafe { ... }</code> blocks that the compiler accepts without <code>unsafe</code>:
-each candidate block is unwrapped and checked again, and only a check that adds no
-diagnostic counts as unnecessary. <code>v vet -u -fix</code> removes those blocks and reformats
-the file, keeping the result only if it still checks like the original.</p>
 <p>If you suspect your program does violate memory-safety, you have a head start on
 finding the cause: look at the <code>unsafe</code> blocks (and how they interact with
 surrounding code).</p>
@@ -1150,13 +1143,10 @@ panics instead of touching stale memory.</p>
 <code>memcpy</code>, <code>memmove</code>, <code>memset</code>, <code>memcmp</code>, <code>strncpy</code>, <code>snprintf</code>, <code>vsnprintf</code>,
 <code>read</code>, <code>pread</code>, <code>write</code>, <code>pwrite</code>, <code>recv</code>, <code>recvfrom</code>, <code>send</code>, <code>sendto</code>,
 <code>fread</code>, <code>fwrite</code>, <code>fgets</code>, <code>getcwd</code> and <code>readlink</code>.</p>
-<p>Indirect calls on the native backends must target an executable segment of a
-loaded module or a closure thunk page, and not a null or very low address, a V
-allocation, a V global, or the interior of a V function body. This accepts
-closures, C functions and functions found at run time with <code>dl.sym</code>, while
-rejecting unmapped addresses, data segments and other non-executable memory.
-Checked builds track up to 1024 closure pages. Registering another page beyond
-that limit stops the program with a diagnostic.</p>
+<p>Indirect calls panic on the native backends when the target cannot be a function:
+a null or very low address, a V allocation, a V global, or an address inside the
+body of a V function. Every other target is accepted, including closures, C
+functions and functions found at run time with <code>dl.sym</code>.</p>
 <p>The checks are best effort: C libraries stay unchecked and a pointer read back
 from memory has lost its origin.</p>
 <blockquote class="tip">
@@ -1175,7 +1165,7 @@ insertion and generated code unchanged. The pass is off by default. Use
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11856"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11773"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1190,9 +1180,9 @@ insertion and generated code unchanged. The pass is off by default. Use
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
-                                        2026-12-26 04:32:33, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
+                                    <time datetime="2026-12-26T02:27:49.000Z">Last updated:
+                                        2026-12-26 02:27:49, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/fc81779087e2657890886c2921a1c75dad207982">fc81779</a></time>
                                 </div>
                             </div>
 
