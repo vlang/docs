@@ -168,6 +168,9 @@
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
                     </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits"> Build dependencies and generic instantiation limits</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -675,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -836,6 +842,9 @@
                     <div class="nav-group-body">
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#static-analysis-lint"> Static analysis lint</a>
                     </div>
                     </div>
                     </div>
@@ -1156,12 +1165,22 @@ If the hook fails with <code>env: 'v': No such file or directory</code>, re-run
 that gives a coding agent the V compiler's own view of a project: what the code
 declares, what does not compile, what a symbol refers to, and the bundled skills
 that describe the language.</p>
-<pre><code class="language-shell">v mcp serve                     # over stdio, which is what an MCP client launches
-v mcp serve --http 127.0.0.1:0  # over Streamable HTTP
-v mcp serve --root DIR          # resolve relative paths against DIR
-v mcp serve --read-only         # register no tool that writes a file
-v mcp tools                     # list the tools, with what each one answers
+<pre><code class="language-shell">v mcp serve                          # over stdio, which is what an MCP client launches
+v mcp serve --http 127.0.0.1:0       # over Streamable HTTP
+v mcp serve --root DIR               # resolve relative paths against DIR
+v mcp serve --read-only              # register no tool that writes a file
+v mcp serve --resource 'v://docs/*'  # select built-in resources by URI glob
+v mcp serve --docs 'docs/**/*.md'    # expose workspace files under v://project/
+v mcp serve --no-resources           # publish no document resources
+v mcp tools                          # list the tools, with what each one answers
 </code></pre>
+<p>Resources are selected separately from tools. By default the server publishes
+<code>v://version</code>, every <code>v://help/&lt;topic&gt;</code> page and <code>v://docs/language</code>;
+<code>--resource SPEC</code> (repeatable) selects them with a URI glob, and <code>all</code> or <code>none</code>
+select everything or nothing. <code>--no-resources</code> is <code>--resource none</code>.
+<code>--docs SPEC</code> exposes workspace files under <code>v://project/&lt;relative-path&gt;</code> and is
+opt-in. An unmatched <code>--resource</code> pattern stops startup; an unmatched <code>--docs</code>
+spec only warns on stderr.</p>
 <p>The server is not a separate index. It calls the V parser, checker and formatter
 in process, so it answers correctly about code that does not compile yet. Only the
 tools that genuinely compile or run something start the compiler.</p>
@@ -1340,6 +1359,23 @@ error.</p>
 module in the module search path. That is the same trust that <code>v install</code> already
 places in a module you chose to install, but it is worth knowing before running a
 name you did not install yourself.</p>
+<h2 id="v-unsafe-report">v unsafe-report <a href="tools.html#v-unsafe-report" class="header-anchor" aria-hidden="true">#</a></h2>
+<p><code>v unsafe-report PATH...</code> counts the unsafe and C-interop surface of V sources,
+per file and in total: <code>unsafe</code> blocks and functions, <code>C.</code> calls, <code>asm</code>
+statements, <code>@[direct_array_access]</code> attributes, and <code>#include</code>/<code>#flag</code>/
+<code>#pkgconfig</code> directives.</p>
+<pre><code class="language-shell">$ v unsafe-report vlib/v
+unsafe surface report: 5631 file(s) scanned, 1003 with findings
+...
+</code></pre>
+<p>Paths can be files or directories; directories are searched recursively for
+<code>.v</code> and <code>.vsh</code> files, and hidden directories are skipped. The counts are
+lexical, taken from the token stream, so the report also works on code that
+does not compile. <code>-j</code> prints JSON, and <code>-f</code> exits with code 1 when anything is
+reported, which is what a CI check wants. <code>-m N</code> caps the total number of
+findings, and <code>-d unsafe,ffi,asm,daa,include</code> keeps the chosen categories at
+zero; both exit with code 1 when violated. The report points a reviewer at the
+files worth reading; it is not a proof that they are safe.</p>
 <h2 id="call-tracing">Call tracing <a href="tools.html#call-tracing" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Use <code>v -trace-calls run file.v</code> to print function entries to standard error.
 <code>-trace-fns 'main.*'</code> restricts tracing to matching functions or modules.
@@ -1428,7 +1464,7 @@ code; use a matched benchmark to verify performance changes.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8618"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8725"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1443,9 +1479,9 @@ code; use a matched benchmark to verify performance changes.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-25T18:38:03.000Z">Last updated:
-                                        2026-12-25 18:38:03, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ff15f92d75aa9daea340558de82202cfff75a64a">ff15f92</a></time>
+                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
+                                        2026-12-26 04:32:33, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
                                 </div>
                             </div>
 
@@ -1497,6 +1533,9 @@ code; use a matched benchmark to verify performance changes.</li>
                                     </li>
                                     <li class="active">
                                         <a href="#v-tool">v tool</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#v-unsafe-report">v unsafe-report</a>
                                     </li>
                                     <li class="active">
                                         <a href="#call-tracing">Call tracing</a>

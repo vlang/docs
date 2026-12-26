@@ -168,6 +168,9 @@
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
                     </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits"> Build dependencies and generic instantiation limits</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -675,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -836,6 +842,9 @@
                     <div class="nav-group-body">
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#static-analysis-lint"> Static analysis lint</a>
                     </div>
                     </div>
                     </div>
@@ -1235,6 +1244,14 @@ still use their separate object cache.</p>
 libraries. A <code>clang</code> that builds for MinGW on Windows can pass the program to the linker for that
 only through <code>lld</code>: when it would link with MinGW's GNU <code>ld</code>, V adds <code>-fuse-ld=lld</code>, and when
 <code>clang</code> finds no <code>lld</code>, it links without <code>-flto</code>.</p>
+<p><code>-no-lto</code> keeps the rest of <code>-prod</code> but leaves out the automatic <code>-flto</code> (and the automatic
+<code>-flto=thin</code> of a parallel self-host build on Apple Silicon). An explicit <code>-flto</code> from <code>-cflags</code>,
+<code>-ldflags</code> or <code>#flag</code> still applies, and the production optimization level stays. The default is
+unchanged. Plain <code>-prod</code> still uses link-time optimization.</p>
+<p>For MinGW Clang, the last LTO option on the C command line determines whether V
+checks for an LTO-capable linker. This includes explicit requests on builds where
+V omits automatic LTO. For example, <code>-cflags -flto -ldflags -fno-lto</code> disables LTO
+for the link, while <code>-no-lto -ldflags -flto</code> requests it.</p>
 <p>The stateless native helper used by <code>os</code> for file-descriptor polling supports module caching
 and parallel C compilation. Its dependencies are tracked through C compiler manifests;
 V does not inspect C headers to infer their ownership.</p>
@@ -1275,9 +1292,9 @@ and left alone; see <code>v skills update</code> below.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-25T18:38:03.000Z">Last updated:
-                                        2026-12-25 18:38:03, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ff15f92d75aa9daea340558de82202cfff75a64a">ff15f92</a></time>
+                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
+                                        2026-12-26 04:32:33, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
                                 </div>
                             </div>
 

@@ -168,6 +168,9 @@
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
                     </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits"> Build dependencies and generic instantiation limits</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -675,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -836,6 +842,9 @@
                     <div class="nav-group-body">
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#static-analysis-lint"> Static analysis lint</a>
                     </div>
                     </div>
                     </div>
@@ -1420,6 +1429,9 @@ uppercase type to force the use of uppercase hex digits and an uppercase <code>E
 <p>See
 <a href="https://en.wikipedia.org/wiki/Printf_format_string#Format_placeholder_specification">Format Placeholder Specification</a>
 for more information.</p>
+<p>On the C backend, fixed float interpolation (<code>f</code>, <code>F</code>) pads the shortest decimal representation
+with zeros when it already fits the requested precision. When rounding is necessary, it rounds
+the exact binary value, with halfway values rounded away from zero.</p>
 <p>Scientific float interpolation (<code>e</code>, <code>E</code>, <code>g</code>, or <code>G</code>) uses at least two exponent digits,
 without additional leading zeroes, including when a precision is specified.
 It prints NaN as <code>nan</code>, or <code>-nan</code> when its sign bit is set, and infinities as <code>inf</code> and
@@ -2318,6 +2330,22 @@ println(s) // 0
 <div class="language-v">mm := map[string]int{}
 val := mm['bad_key'] or { panic('key not found') }
 </div>
+<p>Inside <code>unsafe</code>, <code>&amp;m[key]</code> is the address of the stored entry. If the key is missing, it is the
+address of a default value that is not added to the map. That value is reset when the same
+expression runs again, and it is gone when the current function returns (or, in the initializer
+of a constant or global, when the initializer ends), so do not return the pointer or store it
+for later. Use <code>or { nil }</code> to get <code>nil</code> instead:</p>
+<div class="language-v">mut ages := {
+    'bob': 30
+}
+unsafe {
+    bob := &amp;ages['bob']
+    *bob = 31
+    missing := &amp;ages['alice'] or { nil }
+    assert missing == nil
+}
+assert ages['bob'] == 31
+</div>
 <p>Modules can opt into stricter map indexing:</p>
 <div class="language-v">@[strict_map_index]
 module main
@@ -2411,7 +2439,7 @@ foo['c'] = 99
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L1006"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L1030"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2426,9 +2454,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-25T18:38:03.000Z">Last updated:
-                                        2026-12-25 18:38:03, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ff15f92d75aa9daea340558de82202cfff75a64a">ff15f92</a></time>
+                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
+                                        2026-12-26 04:32:33, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
                                 </div>
                             </div>
 

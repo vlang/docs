@@ -168,6 +168,9 @@
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
                     </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits"> Build dependencies and generic instantiation limits</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -675,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -836,6 +842,9 @@
                     <div class="nav-group-body">
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#static-analysis-lint"> Static analysis lint</a>
                     </div>
                     </div>
                     </div>
@@ -1104,6 +1113,10 @@ assert unsafe { q[-1] } == 3 // The preceding element still belongs to values.
 so that the reason for using <code>unsafe</code> is as clear as possible. Generally any code
 you think is memory-safe should not be inside an <code>unsafe</code> block, so the compiler
 can verify it.</p>
+<p><code>v vet -u</code> reports <code>unsafe { ... }</code> blocks that the compiler accepts without <code>unsafe</code>:
+each candidate block is unwrapped and checked again, and only a check that adds no
+diagnostic counts as unnecessary. <code>v vet -u -fix</code> removes those blocks and reformats
+the file, keeping the result only if it still checks like the original.</p>
 <p>If you suspect your program does violate memory-safety, you have a head start on
 finding the cause: look at the <code>unsafe</code> blocks (and how they interact with
 surrounding code).</p>
@@ -1122,37 +1135,47 @@ use-after-free accesses panic instead of corrupting memory, and indexing also
 validates the final address against the tracked allocation, so a corrupted or
 torn array or string header cannot turn the length check into an out-of-bounds
 access. The native backends (<code>-b amd64</code>, <code>-b arm64</code>) also use the checked
-allocator, and validate pointer indexing and dereferences (<code>p[i]</code>, <code>*p</code>)
-against it, so an out-of-bounds or use-after-free pointer access panics instead
-of touching adjacent or stale memory. Native builds with a garbage collector,
-<code>-prealloc</code> or <code>-freestanding</code> keep the index bounds checks only.</p>
+allocator, and validate pointer accesses (<code>p[i]</code>, <code>*p</code>, <code>p.field</code>) against it,
+so an out-of-bounds or use-after-free pointer access panics instead of touching
+adjacent or stale memory. Native Boehm support is currently macOS arm64 only;
+only builds with an actual garbage collector, <code>-prealloc</code> or <code>-freestanding</code>
+drop the checked allocator and keep the index bounds checks only.</p>
 <p>Explicit <code>C.malloc</code> and <code>C.free</code> calls keep using the C heap and are not
 tracked. Free such memory with <code>C.free</code>: passing it to V's <code>free</code> panics, unless
 the program is built with <code>-d checked_unsafe_allow_foreign_free</code>.</p>
-<p>The C backend validates pointer field accesses (<code>p.field</code>) against the tracked
-allocation too, so reading or writing a field after <code>free</code> panics instead of
-touching stale memory. The native backends do not check them yet.</p>
+<p>Both the C and native backends validate pointer field accesses (<code>p.field</code>)
+against the tracked allocation, so reading or writing a field after <code>free</code>
+panics instead of touching stale memory.</p>
 <p>The native backends also check the buffer arguments of well-known C calls:
 <code>memcpy</code>, <code>memmove</code>, <code>memset</code>, <code>memcmp</code>, <code>strncpy</code>, <code>snprintf</code>, <code>vsnprintf</code>,
 <code>read</code>, <code>pread</code>, <code>write</code>, <code>pwrite</code>, <code>recv</code>, <code>recvfrom</code>, <code>send</code>, <code>sendto</code>,
 <code>fread</code>, <code>fwrite</code>, <code>fgets</code>, <code>getcwd</code> and <code>readlink</code>.</p>
-<p>Indirect calls panic on the native backends when the target cannot be a function:
-a null or very low address, a V allocation, a V global, or an address inside the
-body of a V function. Every other target is accepted, including closures, C
-functions and functions found at run time with <code>dl.sym</code>.</p>
+<p>Indirect calls on the native backends must target an executable segment of a
+loaded module or a closure thunk page, and not a null or very low address, a V
+allocation, a V global, or the interior of a V function body. This accepts
+closures, C functions and functions found at run time with <code>dl.sym</code>, while
+rejecting unmapped addresses, data segments and other non-executable memory.
+Checked builds track up to 1024 closure pages. Registering another page beyond
+that limit stops the program with a diagnostic.</p>
 <p>The checks are best effort: C libraries stay unchecked and a pointer read back
 from memory has lost its origin.</p>
 <blockquote class="tip">
 <p>[!NOTE]
 This is work in progress.</p>
 </blockquote>
+<h2 id="static-analysis-lint">Static analysis lint <a href="memory-unsafe-code.html#static-analysis-lint" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>Run <code>v -static-analysis -check main.v</code> to check the primary source file.
+This optional pass tracks simple integer constants and warns about division or
+remainder by literal zero and negative constant shift counts. It leaves autofree
+insertion and generated code unchanged. The pass is off by default. Use
+<code>-static-analysis=no</code> to disable it explicitly.</p>
 
                         </main>
                         <footer>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11683"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L11856"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1167,9 +1190,9 @@ This is work in progress.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-25T18:38:03.000Z">Last updated:
-                                        2026-12-25 18:38:03, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ff15f92d75aa9daea340558de82202cfff75a64a">ff15f92</a></time>
+                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
+                                        2026-12-26 04:32:33, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
                                 </div>
                             </div>
 
@@ -1200,6 +1223,9 @@ This is work in progress.</p>
                                 <ul>
                                     <li class="active">
                                         <a href="#checked-unsafe-mode">Checked unsafe mode</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#static-analysis-lint">Static analysis lint</a>
                                     </li>
                                 </ul>
                             </nav>

@@ -168,6 +168,9 @@
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
                     </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits"> Build dependencies and generic instantiation limits</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -675,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -836,6 +842,9 @@
                     <div class="nav-group-body">
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#static-analysis-lint"> Static analysis lint</a>
                     </div>
                     </div>
                     </div>
@@ -1125,6 +1134,17 @@ builds with headers or incomplete native input evidence use the normal build pat
 <code>-nocache</code> and <code>V3_DISABLE_UNCHANGED_BUILD_CACHE=1</code> disable the receipt.
 Parallel monomorphization also remains opt-in through <code>V3_PARALLEL_MONOMORPHIZE=1</code>
 while nested generic-interface dispatch is being validated.</p>
+<h2 id="build-dependencies-and-generic-instantiation-limits">Build dependencies and generic instantiation limits <a href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits" class="header-anchor" aria-hidden="true">#</a></h2>
+<p><code>-M &lt;file&gt;</code> writes a make-compatible dependency rule whose target is derived from the primary
+input file name (for example <code>main.o</code> for <code>main.v</code>) and whose prerequisites are the watched
+source closure of the build: V sources, embedded resources and native inputs. Paths containing
+spaces are escaped for make. This is the same closure used by <code>-dump-files</code>, so build systems
+can track V inputs without parsing V source. C compiler dependency flags remain available through
+<code>-cflags</code>.</p>
+<p><code>-max-generic-instances &lt;n&gt;</code> caps the distinct generic function, struct and sum specializations
+of one compilation at <code>&lt;n&gt;</code> (default <code>4096</code>). When a program exceeds the cap, V reports a
+diagnostic naming the limit and stops instead of exhausting time and memory on runaway
+monomorphization; raise the cap for programs that legitimately need more instances.</p>
 <p><code>oldv --command</code> runs a shell command in the checked-out repository, using <code>sh -c</code>
 on Unix and <code>cmd /c</code> on Windows. Commands can use shell operators such as <code>&amp;&amp;</code>,
 pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
@@ -1134,7 +1154,7 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L339"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L349"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1149,9 +1169,9 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-25T18:38:03.000Z">Last updated:
-                                        2026-12-25 18:38:03, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ff15f92d75aa9daea340558de82202cfff75a64a">ff15f92</a></time>
+                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
+                                        2026-12-26 04:32:33, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
                                 </div>
                             </div>
 
@@ -1182,6 +1202,9 @@ pipes, and redirection; <code>oldv</code> returns the command's exit status.</p>
                                 <ul>
                                     <li class="active">
                                         <a href="#selecting-the-c-standard">Selecting the C standard</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#build-dependencies-and-generic-instantiation-limits">Build dependencies and generic instantiation limits</a>
                                     </li>
                                 </ul>
                             </nav>

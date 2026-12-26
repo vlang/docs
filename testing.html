@@ -168,6 +168,9 @@
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="the-default-compiler.html#selecting-the-c-standard"> Selecting the C standard</a>
                     </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="the-default-compiler.html#build-dependencies-and-generic-instantiation-limits"> Build dependencies and generic instantiation limits</a>
+                    </div>
                     </div>
                     </div>
                     <div class="nav-group">
@@ -675,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -836,6 +842,9 @@
                     <div class="nav-group-body">
                     <div class="nav-entry">
                         <a class="nav-entry-link" href="memory-unsafe-code.html#checked-unsafe-mode"> Checked unsafe mode</a>
+                    </div>
+                    <div class="nav-entry">
+                        <a class="nav-entry-link" href="memory-unsafe-code.html#static-analysis-lint"> Static analysis lint</a>
                     </div>
                     </div>
                     </div>
@@ -1199,6 +1208,27 @@ the test failure includes the Result's error message.</p>
 <p>To test an entire module, use <code>v test mymodule</code>. You can also use <code>v test .</code> to test
 everything inside your current folder (and subfolders). You can pass the <code>-stats</code>
 option to see more details about the individual tests run.</p>
+<p>To run only the tests a change can reach, pass <code>--changed</code>:</p>
+<pre><code class="language-sh">v test --changed              # changed since HEAD
+v test --changed=master dir/  # changed since the merge base with master
+</code></pre>
+<p>The changed set is what Git reports for the committed range, the index, the
+working tree and untracked files. A test file runs when it changed itself or when
+the compiler parses a changed file for it (<code>v -print-v-files</code>), so the filter
+follows real imports instead of a heuristic. A test whose dependency cone cannot
+be computed is kept. With nothing changed, nothing runs.</p>
+<p>To reuse a passing verdict, pass <code>--cache</code>.</p>
+<pre><code class="language-sh">v test --cache dir/           # default cache directory
+v test --cache=/tmp/vtests dir/
+v test --cache-refresh dir/   # discard matching entries and run again
+</code></pre>
+<p>The key includes the compiler path and version, flags, test source, imported V
+sources and the V file names in their directories. Any missing input or invalid
+record causes the test to run again. A successful run saves a verdict only if
+the inputs still match and the test ran successfully. The runner bypasses
+the verdict cache when resuming a session with <code>VTEST_RESUME_DIR</code> or listing
+units with <code>VTEST_LIST_UNITS</code>. For tests that read other files or external services,
+use <code>--cache-refresh</code> or change <code>VTEST_CACHE_SALT</code> when those inputs change.</p>
 <p>You can put additional test data, including .v source files in a folder, named
 <code>testdata</code>, right next to your _test.v files. V's test framework will <em>ignore</em>
 such folders, while scanning for tests to run. This is useful, if you want to
@@ -1241,7 +1271,7 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7606"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7657"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1256,9 +1286,9 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-25T18:38:03.000Z">Last updated:
-                                        2026-12-25 18:38:03, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/ff15f92d75aa9daea340558de82202cfff75a64a">ff15f92</a></time>
+                                    <time datetime="2026-12-26T04:32:33.000Z">Last updated:
+                                        2026-12-26 04:32:33, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/65b09660c11fd782c1ba6e54e014bfc0c4be1c0f">65b0966</a></time>
                                 </div>
                             </div>
 
