@@ -678,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -1105,6 +1108,22 @@ startup settings and recompute the collection threshold immediately. Percentages
 0 to 2147483647 are ignored. Setting the minimum pins it and stops adaptation, even
 when the minimum is zero. Both calls are safe across threads and have no effect with
 other collectors.</p>
+<p>A collection of <code>-gc vgc</code> stops all the threads that it knows, also blocked ones: those that the
+program starts, and others, like the ones of a C library, from their first allocation on. On Linux
+and the BSDs it uses a signal: <code>SIGPWR</code>, or <code>SIGXCPU</code> where that does not exist or is in use. When
+both are in use, it takes the highest free real-time signal. If no signal is available or the
+handler cannot be installed, a collection that needs to stop another thread frees nothing.
+A program must not handle or block the collector's signal. A V library built with <code>-gc vgc</code> can
+have its own collector, which takes the next free signal. System calls that a signal always
+interrupts, like <code>poll</code> and <code>epoll_wait</code>, can return with <code>EINTR</code>, as with the Boehm GC on Linux.
+macOS and Windows suspend the threads without a signal. When a thread does not stop within a
+second, the collection frees nothing, and the first time this happens the program prints a message.
+A thread that runs on a stack of its
+own, like a ucontext or a coroutine of a C library, does not stop there: while it waits on such a
+stack, each collection waits a second for it and then frees nothing, and it must not allocate there.
+A signal handler must not allocate either, as with <code>malloc</code> in C: when the signal arrives while its
+thread holds a lock of the heap, the program can hang. The result of a thread that is never joined
+stays in memory, as with the default GC. At most 16384 threads can use the heap at the same time.</p>
 <p>The second way is autofree, it can be enabled with <code>-autofree</code>. It takes care of most objects
 (~90-100%): the compiler inserts necessary free calls automatically during compilation.
 Remaining small percentage of objects is freed via GC. The developer doesn't need to change
@@ -1465,9 +1484,9 @@ final output). That's why this approach is <em>unsafe</em> and should be avoided
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-26T02:27:49.000Z">Last updated:
-                                        2026-12-26 02:27:49, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/fc81779087e2657890886c2921a1c75dad207982">fc81779</a></time>
+                                    <time datetime="2026-12-26T07:10:07.000Z">Last updated:
+                                        2026-12-26 07:10:07, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/433f02c50dbf4dde265c65c340c002be4115f731">433f02c</a></time>
                                 </div>
                             </div>
 

@@ -678,6 +678,9 @@
                         <a class="nav-entry-link" href="tools.html#v-tool"> v tool</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="tools.html#v-unsafe-report"> v unsafe-report</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="tools.html#call-tracing"> Call tracing</a>
                     </div>
                     <div class="nav-entry">
@@ -1595,7 +1598,7 @@ OS or architecture, also keep it.
 their retained output does not depend on temporary object files. <code>-d no_incbin</code>
 selects it everywhere.</p>
 <p><code>$embed_file</code> supports compression of the embedded file when compiling with <code>-prod</code>.
-Currently only one compression type is supported: <code>zlib</code>.</p>
+The supported compression types are <code>zlib</code> and <code>gzip</code>.</p>
 <div class="language-v">import os
 fn main() {
     embedded_file := $embed_file('x.css', .zlib) // compressed using zlib
@@ -1605,6 +1608,9 @@ fn main() {
 <p>Note: compressing binary assets like png or zip files, usually will not gain you much,
 and in some cases may even take more space in the final executable, since they are
 already compressed.</p>
+<p>Compression is applied only when it makes the file smaller: an already compressed
+or tiny file is stored as it is. <code>EmbedFileData.compression()</code> reports what was
+stored (<code>'none'</code>, <code>'zlib'</code> or <code>'gzip'</code>).</p>
 <p><code>$embed_file</code> returns
 <a href="https://modules.vlang.io/v.embed_file.html#EmbedFileData">EmbedFileData</a>
 which could be used to obtain the file contents as <code>string</code> or <code>[]u8</code>.
@@ -1645,9 +1651,34 @@ non-regular files are skipped.</p>
 the contents from disk on first use; <code>-prod</code> (and portable <code>-os cross</code> output)
 embeds the bytes. The list of files is fixed at build time in both: a file added
 to the directory needs a rebuild, while an edited file is re-read in development
-builds.</p>
+builds. In a development build, <code>EmbeddedFS.live()</code> returns a view that rescans
+the source directory on every use with the same patterns and hidden-file rules,
+so added and removed files appear too; it is a no-op in builds that carry the
+payloads.</p>
 <p><code>EmbeddedFS</code> implements the <code>io.fs</code> interfaces (<code>FS</code>, <code>ReadFileFS</code>, <code>ReadDirFS</code>,
 <code>StatFS</code> and <code>SubFS</code>), so every <code>io.fs</code> helper works with it.</p>
+<p><code>io.fs</code> also has <code>dir(path)</code>, which adapts a host directory to the same
+interfaces, so one program can read a directory in development and an embedded
+tree in production. <code>http.file_server</code> serves either over HTTP, and a <code>veb</code> app
+can mount one with <code>handle_static_fs</code> or <code>mount_static_fs_at</code>:</p>
+<div class="language-v">import io.fs
+import net.http
+import v.embed_file
+
+const web = $embed_dir('web/dist')
+
+fn main() {
+    mut server := http.Server{
+        handler: http.file_server(web, http.FileServerOptions{
+            spa: true
+        })
+    }
+    server.listen_and_serve()
+}
+</div>
+<p><code>http.file_server</code> handles <code>index.html</code>, optional directory listings, SPA
+fallback, <code>ETag</code>/<code>If-None-Match</code>, <code>Cache-Control</code>, byte ranges and
+pre-compressed siblings (<code>foo.gz</code>, <code>foo.zst</code>, <code>foo.br</code>).</p>
 <h3 id="$tmpl-for-embedding-and-parsing-v-template-files"><code>$tmpl</code> for embedding and parsing V template files <a href="conditional-compilation.html#$tmpl-for-embedding-and-parsing-v-template-files" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>V has a simple template language for text and html templates, and they can easily
 be embedded via <code>$tmpl('path/to/template.txt')</code>:
@@ -1986,7 +2017,7 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10526"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L10576"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2001,9 +2032,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-26T02:27:49.000Z">Last updated:
-                                        2026-12-26 02:27:49, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/fc81779087e2657890886c2921a1c75dad207982">fc81779</a></time>
+                                    <time datetime="2026-12-26T07:10:07.000Z">Last updated:
+                                        2026-12-26 07:10:07, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/433f02c50dbf4dde265c65c340c002be4115f731">433f02c</a></time>
                                 </div>
                             </div>
 

@@ -7942,6 +7942,23 @@ startup settings and recompute the collection threshold immediately. Percentages
 when the minimum is zero. Both calls are safe across threads and have no effect with
 other collectors.
 
+A collection of `-gc vgc` stops all the threads that it knows, also blocked ones: those that the
+program starts, and others, like the ones of a C library, from their first allocation on. On Linux
+and the BSDs it uses a signal: `SIGPWR`, or `SIGXCPU` where that does not exist or is in use. When
+both are in use, it takes the highest free real-time signal. If no signal is available or the
+handler cannot be installed, a collection that needs to stop another thread frees nothing.
+A program must not handle or block the collector's signal. A V library built with `-gc vgc` can
+have its own collector, which takes the next free signal. System calls that a signal always
+interrupts, like `poll` and `epoll_wait`, can return with `EINTR`, as with the Boehm GC on Linux.
+macOS and Windows suspend the threads without a signal. When a thread does not stop within a
+second, the collection frees nothing, and the first time this happens the program prints a message.
+A thread that runs on a stack of its
+own, like a ucontext or a coroutine of a C library, does not stop there: while it waits on such a
+stack, each collection waits a second for it and then frees nothing, and it must not allocate there.
+A signal handler must not allocate either, as with `malloc` in C: when the signal arrives while its
+thread holds a lock of the heap, the program can hang. The result of a thread that is never joined
+stays in memory, as with the default GC. At most 16384 threads can use the heap at the same time.
+
 The second way is autofree, it can be enabled with `-autofree`. It takes care of most objects
 (~90-100%): the compiler inserts necessary free calls automatically during compilation.
 Remaining small percentage of objects is freed via GC. The developer doesn't need to change
@@ -8833,12 +8850,23 @@ declares, what does not compile, what a symbol refers to, and the bundled skills
 that describe the language.
 
 ```shell
-v mcp serve                     # over stdio, which is what an MCP client launches
-v mcp serve --http 127.0.0.1:0  # over Streamable HTTP
-v mcp serve --root DIR          # resolve relative paths against DIR
-v mcp serve --read-only         # register no tool that writes a file
-v mcp tools                     # list the tools, with what each one answers
+v mcp serve                          # over stdio, which is what an MCP client launches
+v mcp serve --http 127.0.0.1:0       # over Streamable HTTP
+v mcp serve --root DIR               # resolve relative paths against DIR
+v mcp serve --read-only              # register no tool that writes a file
+v mcp serve --resource 'v://docs/*'  # select built-in resources by URI glob
+v mcp serve --docs 'docs/**/*.md'    # expose workspace files under v://project/
+v mcp serve --no-resources           # publish no document resources
+v mcp tools                          # list the tools, with what each one answers
 ```
+
+Resources are selected separately from tools. By default the server publishes
+`v://version`, every `v://help/<topic>` page and `v://docs/language`;
+`--resource SPEC` (repeatable) selects them with a URI glob, and `all` or `none`
+select everything or nothing. `--no-resources` is `--resource none`.
+`--docs SPEC` exposes workspace files under `v://project/<relative-path>` and is
+opt-in. An unmatched `--resource` pattern stops startup; an unmatched `--docs`
+spec only warns on stderr.
 
 The server is not a separate index. It calls the V parser, checker and formatter
 in process, so it answers correctly about code that does not compile yet. Only the
@@ -9082,6 +9110,28 @@ Running a tool builds and starts the module, which means running code from a
 module in the module search path. That is the same trust that `v install` already
 places in a module you chose to install, but it is worth knowing before running a
 name you did not install yourself.
+
+### v unsafe-report
+
+`v unsafe-report PATH...` counts the unsafe and C-interop surface of V sources,
+per file and in total: `unsafe` blocks and functions, `C.` calls, `asm`
+statements, `@[direct_array_access]` attributes, and `#include`/`#flag`/
+`#pkgconfig` directives.
+
+```shell
+$ v unsafe-report vlib/v
+unsafe surface report: 5631 file(s) scanned, 1003 with findings
+...
+```
+
+Paths can be files or directories; directories are searched recursively for
+`.v` and `.vsh` files, and hidden directories are skipped. The counts are
+lexical, taken from the token stream, so the report also works on code that
+does not compile. `-j` prints JSON, and `-f` exits with code 1 when anything is
+reported, which is what a CI check wants. `-m N` caps the total number of
+findings, and `-d unsafe,ffi,asm,daa,include` keeps the chosen categories at
+zero; both exit with code 1 when violated. The report points a reviewer at the
+files worth reading; it is not a proof that they are safe.
 
 ### Call tracing
 
@@ -11085,7 +11135,7 @@ their retained output does not depend on temporary object files. `-d no_incbin`
 selects it everywhere.
 
 `$embed_file` supports compression of the embedded file when compiling with `-prod`.
-Currently only one compression type is supported: `zlib`.
+The supported compression types are `zlib` and `gzip`.
 
 ```v ignore
 import os
@@ -11098,6 +11148,10 @@ fn main() {
 Note: compressing binary assets like png or zip files, usually will not gain you much,
 and in some cases may even take more space in the final executable, since they are
 already compressed.
+
+Compression is applied only when it makes the file smaller: an already compressed
+or tiny file is stored as it is. `EmbedFileData.compression()` reports what was
+stored (`'none'`, `'zlib'` or `'gzip'`).
 
 `$embed_file` returns
 [EmbedFileData](https://modules.vlang.io/v.embed_file.html#EmbedFileData)
@@ -11150,10 +11204,39 @@ As with `$embed_file`, a development build stores the absolute paths and reads
 the contents from disk on first use; `-prod` (and portable `-os cross` output)
 embeds the bytes. The list of files is fixed at build time in both: a file added
 to the directory needs a rebuild, while an edited file is re-read in development
-builds.
+builds. In a development build, `EmbeddedFS.live()` returns a view that rescans
+the source directory on every use with the same patterns and hidden-file rules,
+so added and removed files appear too; it is a no-op in builds that carry the
+payloads.
 
 `EmbeddedFS` implements the `io.fs` interfaces (`FS`, `ReadFileFS`, `ReadDirFS`,
 `StatFS` and `SubFS`), so every `io.fs` helper works with it.
+
+`io.fs` also has `dir(path)`, which adapts a host directory to the same
+interfaces, so one program can read a directory in development and an embedded
+tree in production. `http.file_server` serves either over HTTP, and a `veb` app
+can mount one with `handle_static_fs` or `mount_static_fs_at`:
+
+```v ignore
+import io.fs
+import net.http
+import v.embed_file
+
+const web = $embed_dir('web/dist')
+
+fn main() {
+	mut server := http.Server{
+		handler: http.file_server(web, http.FileServerOptions{
+			spa: true
+		})
+	}
+	server.listen_and_serve()
+}
+```
+
+`http.file_server` handles `index.html`, optional directory listings, SPA
+fallback, `ETag`/`If-None-Match`, `Cache-Control`, byte ranges and
+pre-compressed siblings (`foo.gz`, `foo.zst`, `foo.br`).
 
 #### `$tmpl` for embedding and parsing V template files
 
@@ -11823,6 +11906,11 @@ so that the reason for using `unsafe` is as clear as possible. Generally any cod
 you think is memory-safe should not be inside an `unsafe` block, so the compiler
 can verify it.
 
+`v vet -u` reports `unsafe { ... }` blocks that the compiler accepts without `unsafe`:
+each candidate block is unwrapped and checked again, and only a check that adds no
+diagnostic counts as unnecessary. `v vet -u -fix` removes those blocks and reformats
+the file, keeping the result only if it still checks like the original.
+
 If you suspect your program does violate memory-safety, you have a head start on
 finding the cause: look at the `unsafe` blocks (and how they interact with
 surrounding code).
@@ -11863,10 +11951,13 @@ The native backends also check the buffer arguments of well-known C calls:
 `read`, `pread`, `write`, `pwrite`, `recv`, `recvfrom`, `send`, `sendto`,
 `fread`, `fwrite`, `fgets`, `getcwd` and `readlink`.
 
-Indirect calls panic on the native backends when the target cannot be a function:
-a null or very low address, a V allocation, a V global, or an address inside the
-body of a V function. Every other target is accepted, including closures, C
-functions and functions found at run time with `dl.sym`.
+Indirect calls on the native backends must target an executable segment of a
+loaded module or a closure thunk page, and not a null or very low address, a V
+allocation, a V global, or the interior of a V function body. This accepts
+closures, C functions and functions found at run time with `dl.sym`, while
+rejecting unmapped addresses, data segments and other non-executable memory.
+Checked builds track up to 1024 closure pages. Registering another page beyond
+that limit stops the program with a diagnostic.
 
 The checks are best effort: C libraries stay unchecked and a pointer read back
 from memory has lost its origin.
@@ -13067,17 +13158,39 @@ Currently there is no debugging support for binaries created by the native backe
 
 ### Javascript Backend
 
-The V3 compatibility generator emits direct literal `println` and `JS.eval` statements in
-source order inside `main` or at script top level. It reports unsupported control flow
-before generating JavaScript. Constant and global initializers are limited to scalar and
-function literals. Calls in initializers and aggregate defaults produce a diagnostic.
-String literals in these calls use V escape sequences and must decode to valid UTF-8.
+`v -b js` compiles supported programs to JavaScript, and `v -b ts`
+(`typescript` works too) to TypeScript with explicit type annotations:
 
-To debug the generated Javascript output you can activate source maps:
-`v -b js -sourcemap hello.v -o hello.js`
+```sh
+v -b js hello.v -o hello.js
+node hello.js
+```
+
+The ECMAScript target is selected with `-es <version>`: `5`, `2015` to
+`2022`, or `latest` (the default). `es5`, `es2015` ... spellings are also
+accepted, and `es6` means 2015. ES5 output uses `var` instead of
+`let`/`const`, function expressions instead of arrow functions and index
+loops instead of `for...of`; ES2015 and later keep the modern syntax:
+
+```sh
+v -b js -es 5 hello.v -o hello.js
+```
+
+The flag only affects JS/TS output (other backends accept and ignore it).
+`**` and `Array.includes` require ES2016, `Object.values` requires ES2017.
+ES5 output can still need polyfills for builtins implemented with
+Map/Set/Promise, and raw `JS.eval` payloads are never downgraded.
+
+Functions over ints, floats, bools and strings are supported, with
+synthesized JSDoc blocks (off under `-prod` or `-d no_jsdoc`) and verbatim
+`JS.eval` payloads. Source maps are generated by default; pass
+`-d no_sourcemap` to disable them, and `-d js_debug` (`-d ts_debug` for
+TypeScript) to run under node with `--inspect-brk`. Generics, sum types,
+interfaces, methods and C interop are not supported yet; unsupported
+constructs emit `undefined` with a `js:`/`ts:` warning.
 
 For all supported options check the latest help:
-`v help build-js`
+`v help build-js` and `v help build-ts`
 
 ## V and C
 
