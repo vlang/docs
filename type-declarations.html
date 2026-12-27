@@ -1869,6 +1869,7 @@ represent a value, or an error returned from a function.</p>
 <p><code>Option</code> types are declared by prepending <code>?</code> to the type name: <code>?Type</code>.
 <code>Result</code> types use <code>!</code>: <code>!Type</code>.</p>
 <p>Compare an option with <code>none</code> before unwrapping it: <code>value == none</code> or <code>value != none</code>.
+Options do not expose <code>.ok</code> or <code>.value</code>. Use an <code>if</code> guard, <code>or</code> block, or <code>?</code> to get the payload.
 After <code>call()?</code>, the expression has the payload type, so an expression such as
 <code>call()? == none</code> is a type error when the payload is not itself an option.
 An optional pointer can hold a present nil pointer. Printing it displays <code>&amp;nil</code>
@@ -2351,9 +2352,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-26T07:10:07.000Z">Last updated:
-                                        2026-12-26 07:10:07, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/433f02c50dbf4dde265c65c340c002be4115f731">433f02c</a></time>
+                                    <time datetime="2026-12-27T09:56:00.000Z">Last updated:
+                                        2026-12-27 09:56:00, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/f028253d548945961d570deb0bbc80b1b7cdb2d2">f028253</a></time>
                                 </div>
                             </div>
 
