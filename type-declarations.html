@@ -2091,8 +2091,10 @@ is inferred from the callback.</p>
 in the program's unused generic functions and methods. Accesses that depend on type parameters
 are checked in concrete instances.</p>
 <p>Before instantiation, generic declarations check the number of explicit return values and
-compare simple values of known type with the declared concrete return type. Checks that
-depend on a type argument or on selection by <code>$if</code> or <code>$for</code> are deferred to instantiation.</p>
+compare simple values of known type with the declared concrete return type. In an expression
+such as <code>return a + missing</code>, V reports an undeclared <code>missing</code> even when <code>a</code> has type <code>T</code>.
+Checks that depend on a type argument or on selection by <code>$if</code> or <code>$for</code> are deferred to
+instantiation.</p>
 <p>Generic method calls retain the declaring modules of their type arguments when selecting
 the concrete method, including methods returning Result or Option values.
 Unwrapping those values with <code>or</code> preserves the caller's type even when the generic function's
@@ -2338,7 +2340,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5346"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5350"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2353,9 +2355,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
-                                        2026-12-29 01:35:37, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
+                                    <time datetime="2026-12-29T04:46:05.000Z">Last updated:
+                                        2026-12-29 04:46:05, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/0d57cfefe161f91a2a64d187428e4d088490da6d">0d57cfe</a></time>
                                 </div>
                             </div>
 

@@ -1562,7 +1562,9 @@ f1 := f64(3.14)
 f2 := f32(3.14)
 </div>
 <p>If you do not specify the type explicitly, by default float literals
-will have the type of <code>f64</code>.</p>
+will have the type of <code>f64</code>.
+A float literal may start with a decimal point, as in <code>.5</code>. A second decimal point,
+as in <code>.1.2</code>, is an error.</p>
 <p>Integer literals can be assigned to <code>f32</code> and <code>f64</code> variables without a cast.
 Unary <code>+</code>, unary <code>-</code>, parentheses, and arithmetic on integer literals and on the
 constants declared with them preserve this behavior:</p>
@@ -1626,7 +1628,9 @@ Chained array methods also use the concrete result type of a generic mapper, as 
 <code>values.map(it.str()).join(', ')</code>.</p>
 <p>An array is a collection of data elements of the same type. An array literal is a
 list of expressions surrounded by square brackets. An individual element can be
-accessed using an <em>index</em> expression. Indexing starts from <code>0</code>.</p>
+accessed using an <em>index</em> expression. Indexing starts from <code>0</code>.
+An array literal cannot be an assignment target. Store the array in a mutable variable
+to replace the array or update its elements.</p>
 <p>Array elements must have a value type: <code>void</code> is not allowed, including through aliases or
 nested arrays. Arrays of <code>voidptr</code> or functions returning <code>void</code> are allowed.</p>
 <p>A string literal keeps its string type even when its text names a type alias.
@@ -2460,9 +2464,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
-                                        2026-12-29 01:35:37, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
+                                    <time datetime="2026-12-29T04:46:05.000Z">Last updated:
+                                        2026-12-29 04:46:05, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/0d57cfefe161f91a2a64d187428e4d088490da6d">0d57cfe</a></time>
                                 </div>
                             </div>
 

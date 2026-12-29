@@ -1221,7 +1221,8 @@ Channels can be buffered or unbuffered, and you can use the <code>select</code> 
 channels simultaneously.</p>
 <h3 id="syntax-and-usage">Syntax and Usage <a href="concurrency.html#syntax-and-usage" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>Channels are declared with the type <code>chan objtype</code>.
-You can optionally specify a buffer length using the <code>cap</code> field:</p>
+The only supported initializer field is <code>cap</code>, which sets the buffer capacity.
+It takes an integer expression. A negative constant is a compile-time error.</p>
 <div class="language-v">ch := chan int{} // unbuffered - &quot;synchronous&quot;
 ch2 := chan f64{cap: 100} // buffered with a capacity of 100
 </div>
@@ -1282,7 +1283,9 @@ handled using an <code>or {}</code> block (see <a href="type-declarations.html#h
 When a receive is used as a value, its <code>or {}</code> block must provide a default of the channel's
 element type or exit the enclosing scope with <code>return</code>, <code>break</code>, <code>continue</code>, or a nonreturning call.
 An optional <code>IError</code> can be passed to <code>close(err)</code> so receive operations that use
-<code>or {}</code> or <code>?</code> can distinguish an error termination from a normal close.</p>
+<code>or {}</code> or <code>?</code> can distinguish an error termination from a normal close.
+In <code>if value := &lt;-ch { ... } else { ... }</code>, the <code>else</code> branch receives the close error as
+<code>err</code>. After a plain <code>ch.close()</code>, <code>err.msg()</code> returns <code>channel closed</code>.</p>
 <div class="language-v">ch := chan int{}
 ch2 := chan f64{}
 // ...
@@ -1688,7 +1691,7 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6848"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L6854"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1703,9 +1706,9 @@ randomization reduced (<code>setarch $(uname -m) -R ./program</code>, or
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
-                                        2026-12-29 01:35:37, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
+                                    <time datetime="2026-12-29T04:46:05.000Z">Last updated:
+                                        2026-12-29 04:46:05, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/0d57cfefe161f91a2a64d187428e4d088490da6d">0d57cfe</a></time>
                                 </div>
                             </div>
 

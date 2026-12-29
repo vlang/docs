@@ -1652,6 +1652,8 @@ f2 := f32(3.14)
 
 If you do not specify the type explicitly, by default float literals
 will have the type of `f64`.
+A float literal may start with a decimal point, as in `.5`. A second decimal point,
+as in `.1.2`, is an error.
 
 Integer literals can be assigned to `f32` and `f64` variables without a cast.
 Unary `+`, unary `-`, parentheses, and arithmetic on integer literals and on the
@@ -1735,6 +1737,8 @@ Chained array methods also use the concrete result type of a generic mapper, as 
 An array is a collection of data elements of the same type. An array literal is a
 list of expressions surrounded by square brackets. An individual element can be
 accessed using an *index* expression. Indexing starts from `0`.
+An array literal cannot be an assignment target. Store the array in a mutable variable
+to replace the array or update its elements.
 
 Array elements must have a value type: `void` is not allowed, including through aliases or
 nested arrays. Arrays of `voidptr` or functions returning `void` are allowed.
@@ -6564,8 +6568,10 @@ in the program's unused generic functions and methods. Accesses that depend on t
 are checked in concrete instances.
 
 Before instantiation, generic declarations check the number of explicit return values and
-compare simple values of known type with the declared concrete return type. Checks that
-depend on a type argument or on selection by `$if` or `$for` are deferred to instantiation.
+compare simple values of known type with the declared concrete return type. In an expression
+such as `return a + missing`, V reports an undeclared `missing` even when `a` has type `T`.
+Checks that depend on a type argument or on selection by `$if` or `$for` are deferred to
+instantiation.
 
 Generic method calls retain the declaring modules of their type arguments when selecting
 the concrete method, including methods returning Result or Option values.
@@ -7023,7 +7029,8 @@ channels simultaneously.
 #### Syntax and Usage
 
 Channels are declared with the type `chan objtype`.
-You can optionally specify a buffer length using the `cap` field:
+The only supported initializer field is `cap`, which sets the buffer capacity.
+It takes an integer expression. A negative constant is a compile-time error.
 
 ```v
 ch := chan int{} // unbuffered - "synchronous"
@@ -7097,6 +7104,8 @@ When a receive is used as a value, its `or {}` block must provide a default of t
 element type or exit the enclosing scope with `return`, `break`, `continue`, or a nonreturning call.
 An optional `IError` can be passed to `close(err)` so receive operations that use
 `or {}` or `?` can distinguish an error termination from a normal close.
+In `if value := <-ch { ... } else { ... }`, the `else` branch receives the close error as
+`err`. After a plain `ch.close()`, `err.msg()` returns `channel closed`.
 
 ```v wip
 ch := chan int{}
