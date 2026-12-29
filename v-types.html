@@ -1095,7 +1095,9 @@ Integer literals inferred as <code>int</code> or cast to <code>int</code> must f
 For example, <code>n := 2147483648</code> is valid on a 64-bit target. On a 32-bit target, use
 <code>n := i64(2147483648)</code>.
 Native ARM64 builds use the same platform width for <code>int</code>, <code>min_int</code>, and <code>max_int</code>.
-<code>uint</code> has the same width and is unsigned.</p>
+<code>uint</code> has the same width and is unsigned.
+For fixed-width unsigned types, an integer literal used as a direct return value or field
+default must fit the declared type. For example, <code>300</code> exceeds the <code>u8</code> maximum of <code>255</code>.</p>
 </blockquote>
 <p><code>isize</code> and <code>usize</code> are deprecated. Replace <code>isize</code> with <code>int</code> and <code>usize</code> with <code>uint</code>.
 Use <code>uint</code> for pointer addresses and C <code>size_t</code> values to preserve
@@ -1147,7 +1149,8 @@ address of a packed element or slice a packed array.</p>
 <code>&gt;&gt;</code> preserves the sign of a signed value. <code>&gt;&gt;&gt;</code> fills with zeros and returns the unsigned
 type of the same width. An explicit cast can narrow a runtime value. Use <code>-check-casts</code> to
 trap lossy conversions and <code>-check-overflow</code> to trap arithmetic overflow on the C backend.
-Out-of-range positive literal casts such as <code>u7(128)</code> are compile-time errors.
+The compiler rejects out-of-range integer literal casts such as <code>u7(128)</code>, <code>i8(200)</code>
+and <code>i8(-129)</code>. To narrow a typed value explicitly, use a cast such as <code>i8(u8(200))</code>.
 Direct casts between floating-point values and custom integers wider than 64 bits
 are unsupported. The standard <code>i128</code> and <code>u128</code> types retain their numeric casts.</p>
 <p>The C, native AMD64 and native ARM64 backends support the full range of integer widths.
@@ -1399,7 +1402,7 @@ Runtime precisions use the same parenthesized form, for example <code>${value:(w
 Negative zero keeps its sign when formatted, including when trailing zeros are omitted.</p>
 </li>
 <li><p>type: <code>f</code> and <code>F</code> specify the input is a float and should be rendered as such, <code>e</code> and <code>E</code> specify
-the input is a float and should be rendered as an exponent (partially broken), <code>g</code> and <code>G</code> specify
+scientific notation with a default of six digits after the decimal point. <code>g</code> and <code>G</code> specify
 the input is a float--the renderer will use floating point notation for small values and exponent
 notation for large values, <code>d</code> specifies the input is an integer and should be rendered in base-10
 digits, <code>x</code> and <code>X</code> require an integer and will render it as hexadecimal digits, <code>o</code> requires an
@@ -1586,6 +1589,9 @@ By default, dividing the minimum signed integer by <code>-1</code> returns that 
 and the corresponding remainder is <code>0</code>. Integer division and remainder by zero panic at runtime.
 These rules also apply to <code>/=</code> and <code>%=</code>.
 String interpolation preserves that integer width before formatting a wrapped result.</p>
+<p>For arithmetic and bitwise compound assignments other than shifts, an integer literal
+must fit the target type. For example, the compiler rejects both <code>n += 256</code> and <code>n += -1</code>
+when <code>n</code> is a <code>u8</code>.</p>
 <p>Known excessive literal counts for <code>&lt;&lt;</code> and <code>&gt;&gt;</code> are rejected at compile time. For a direct
 integer-literal left operand, these operators reject literal counts of 64 or more. Use a wider left
 operand, such as <code>u128(1) &lt;&lt; 100</code>, when a 128-bit shift is intended. These compile-time checks are
@@ -2439,7 +2445,7 @@ foo['c'] = 99
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L1030"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L1032"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2454,9 +2460,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-27T09:56:00.000Z">Last updated:
-                                        2026-12-27 09:56:00, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f028253d548945961d570deb0bbc80b1b7cdb2d2">f028253</a></time>
+                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
+                                        2026-12-29 01:35:37, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
                                 </div>
                             </div>
 

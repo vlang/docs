@@ -1094,7 +1094,7 @@ comparisons between generic operands specialized to <code>bool</code> or its ali
 
 &lt;&lt;   left shift             integer &lt;&lt; unsigned integer
 &gt;&gt;   right shift            integer &gt;&gt; unsigned integer
-&gt;&gt;&gt;  unsigned right shift   integer &gt;&gt; unsigned integer
+&gt;&gt;&gt;  unsigned right shift   integer &gt;&gt;&gt; unsigned integer
 
 
 Precedence    Operator
@@ -1112,6 +1112,9 @@ Assignment Operators
 &gt;&gt;=  &lt;&lt;=  &gt;&gt;&gt;=
 &amp;&amp;= ||=
 </div>
+<p>The unsigned right shift (<code>&gt;&gt;&gt;</code>) fills with zeros and uses the width of its left operand.
+An untyped integer literal has the width of <code>int</code>, so <code>-1 &gt;&gt;&gt; 60</code> is <code>15</code> on a 64-bit target
+and <code>0</code> on a 32-bit target. Use <code>i64(-1) &gt;&gt;&gt; 60</code> for the same result on both targets.</p>
 <p>Note: in V, <code>assert -10 % 7 == -3</code> passes. In programming, the sign of the remainder
 depends upon the signs of divisor and dividend.
 For calendar-style modular arithmetic, use floored division instead:
@@ -1126,7 +1129,7 @@ supported approach.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L14728"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L14740"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1141,9 +1144,9 @@ supported approach.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-27T09:56:00.000Z">Last updated:
-                                        2026-12-27 09:56:00, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f028253d548945961d570deb0bbc80b1b7cdb2d2">f028253</a></time>
+                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
+                                        2026-12-29 01:35:37, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
                                 </div>
                             </div>
 

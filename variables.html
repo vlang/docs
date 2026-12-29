@@ -1113,7 +1113,9 @@ All variables need to be declared in V.</p>
 }
 </div>
 <p>The values of multiple variables can be changed in one line.
-In this way, their values can be swapped without an intermediary variable.</p>
+In this way, their values can be swapped without an intermediary variable.
+The compiler warns if the same variable name appears more than once on the left of <code>=</code>.
+You can repeat <code>_</code> to discard several values.</p>
 <div class="language-v">mut a := 0
 mut b := 1
 println('${a}, ${b}') // 0, 1
@@ -1195,9 +1197,9 @@ fn main() {
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-28T04:35:35.000Z">Last updated:
-                                        2026-12-28 04:35:35, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/9a60d908617ac14e906c982df19967ba2afa769c">9a60d90</a></time>
+                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
+                                        2026-12-29 01:35:37, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
                                 </div>
                             </div>
 

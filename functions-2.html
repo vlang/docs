@@ -1236,8 +1236,10 @@ fn main() {
 </div>
 <h2 id="lambda-expressions">Lambda expressions <a href="functions-2.html#lambda-expressions" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Lambda expressions in V are small anonymous functions, defined using
-the <code>|variables| expression</code> syntax. Note: this syntax is valid only inside calls to higher
-order functions.</p>
+the <code>|variables| expression</code> syntax. V infers parameter types from the expected callback type,
+for example in a call to a higher-order function or when initializing a function field.
+A declaration like <code>f := |x| x + 1</code> gives V no type for <code>x</code>. Use an anonymous function
+with explicit types instead, such as <code>f := fn (x int) int { return x + 1 }</code>.</p>
 <p>An array method's lambda parameter has its own scope. Reusing an enclosing local's name in
 <code>map</code>, <code>filter</code>, <code>any</code>, <code>all</code>, or <code>count</code> does not change that local's value or type.</p>
 <p>Here are some examples:</p>
@@ -1267,7 +1269,7 @@ modifier. This form captures no receiver and creates no closure. The same applie
 functions referenced only from the callback body.</p>
 <p>V supports closures too.
 This means that anonymous functions can inherit variables from the scope they were created in.
-They must do so explicitly by listing all variables that are inherited.</p>
+List each inherited variable exactly once in the capture list, even when using <code>mut</code>.</p>
 <p>Each anonymous function has its own local scope. Locals, including <code>for</code> iteration variables,
 may reuse names of enclosing variables that are not captured.</p>
 <div class="language-v">my_int := 1
@@ -1355,7 +1357,7 @@ The only guarantee is that 600 (from the body of <code>f</code>) will be printed
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4456"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L4465"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1370,9 +1372,9 @@ The only guarantee is that 600 (from the body of <code>f</code>) will be printed
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-27T09:56:00.000Z">Last updated:
-                                        2026-12-27 09:56:00, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f028253d548945961d570deb0bbc80b1b7cdb2d2">f028253</a></time>
+                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
+                                        2026-12-29 01:35:37, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
                                 </div>
                             </div>
 

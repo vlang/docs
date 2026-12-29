@@ -1872,8 +1872,9 @@ represent a value, or an error returned from a function.</p>
 Options do not expose <code>.ok</code> or <code>.value</code>. Use an <code>if</code> guard, <code>or</code> block, or <code>?</code> to get the payload.
 After <code>call()?</code>, the expression has the payload type, so an expression such as
 <code>call()? == none</code> is a type error when the payload is not itself an option.
-An optional pointer can hold a present nil pointer. Printing it displays <code>&amp;nil</code>
-as the payload without reading the pointed-to value.</p>
+An optional pointer such as <code>?&amp;int</code> prints the reference marker inside the option,
+for example <code>Option(&amp;1)</code>. An absent pointer prints as <code>Option(none)</code>. A present nil pointer
+prints as <code>Option(&amp;nil)</code> without reading the pointed-to value.</p>
 <p>An option array initializer with fields, such as <code>?[]int{len: 2, init: 3}</code>,
 creates a present array. The empty option initializer <code>?[]int{}</code> creates <code>none</code>.</p>
 <div class="language-v">struct User {
@@ -2337,7 +2338,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5335"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5346"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2352,9 +2353,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-27T09:56:00.000Z">Last updated:
-                                        2026-12-27 09:56:00, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/f028253d548945961d570deb0bbc80b1b7cdb2d2">f028253</a></time>
+                                    <time datetime="2026-12-29T01:35:37.000Z">Last updated:
+                                        2026-12-29 01:35:37, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/33257068a33dde482e946c52a035883347f88dd9">3325706</a></time>
                                 </div>
                             </div>
 
