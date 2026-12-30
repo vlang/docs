@@ -1567,20 +1567,21 @@ compile time call. Paths can be absolute or relative to the source file.</p>
 <div class="language-v">logo := $embed_file('@VEXEROOT/examples/assets/logo.png')
 </div>
 <p>The whole content of the file is embedded in <code>-prod</code> and <code>-freestanding</code> builds
-and in portable <code>-os cross</code> C output. A normal hosted development build stores just the
+and in portable <code>-os cross</code> C output. Android and <code>wasm32</code> builds also embed the bytes
+even without <code>-prod</code>. A typical hosted development build stores just the
 file's path and the file is loaded from that path <em>the first time</em> your program calls
 <code>embedded_file.data()</code> at runtime. This keeps rebuilds cheap and lets you change
 the file in an external editor without recompiling your program.
 <code>embedded_file.len</code> is the size of the file when the program was compiled, until
 the file is loaded. After that it is the size of what was loaded.</p>
-<p>Because the stored path points to the machine the program was built on, a
-development build panics when it runs where that file does not exist, for example
-on another computer, or after cross compiling for another OS. Use <code>-prod</code> for
-anything you distribute.</p>
+<p>When loading from disk, the program first checks the resource path returned by
+<code>os.resource_abs_path(embedded_file.path)</code>. If there is no file there, it tries
+the absolute path recorded at build time. It panics if
+neither path points to a file. Use <code>-prod</code> for anything you distribute.</p>
 <p>Embedding a file inside your executable, will increase its size, but
 it will make it more self contained and thus easier to distribute.
-When that happens (with <code>-prod</code> or <code>-freestanding</code>), <code>embedded_file.data()</code> will cause <em>no IO</em>,
-and it will always return the same data.
+When the bytes are embedded, <code>embedded_file.data()</code> performs no file I/O
+and always returns the same data.
 If a build requires embedding the bytes, a missing or unreadable file is a compile-time error.</p>
 <p>With <code>-prod</code>, a large embedded file is stored through the assembler's <code>.incbin</code>
 directive: V writes the bytes to a file, assembles a small <code>.S</code> source that
@@ -1647,14 +1648,13 @@ literal prefix of the patterns.</p>
 <p>Names starting with <code>.</code> or <code>_</code> are skipped, including their subdirectories. Pass
 <code>all</code> to include them: <code>$embed_dir('assets', all)</code>. Symbolic links and other
 non-regular files are skipped.</p>
-<p>As with <code>$embed_file</code>, a development build stores the absolute paths and reads
-the contents from disk on first use; <code>-prod</code> (and portable <code>-os cross</code> output)
-embeds the bytes. The list of files is fixed at build time in both: a file added
-to the directory needs a rebuild, while an edited file is re-read in development
-builds. In a development build, <code>EmbeddedFS.live()</code> returns a view that rescans
-the source directory on every use with the same patterns and hidden-file rules,
-so added and removed files appear too; it is a no-op in builds that carry the
-payloads.</p>
+<p>Both forms follow the same rules as <code>$embed_file</code>. Android and <code>wasm32</code> builds
+embed the bytes even without <code>-prod</code>. The file list is fixed at build time.
+When the bytes are embedded, <code>EmbeddedFS.live()</code> returns the same static filesystem.</p>
+<p>Builds that store absolute paths read the contents from disk on first use.
+In these builds, <code>EmbeddedFS.live()</code> returns a view that rescans the source directory
+on every use with the same patterns and hidden-file rules, so added and removed
+files appear too.</p>
 <p><code>EmbeddedFS</code> implements the <code>io.fs</code> interfaces (<code>FS</code>, <code>ReadFileFS</code>, <code>ReadDirFS</code>,
 <code>StatFS</code> and <code>SubFS</code>), so every <code>io.fs</code> helper works with it.</p>
 <p><code>io.fs</code> also has <code>dir(path)</code>, which adapts a host directory to the same
@@ -2032,9 +2032,9 @@ conditional blocks inside it, i.e. <code>$if linux {}</code> etc.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-29T11:00:23.000Z">Last updated:
-                                        2026-12-29 11:00:23, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/fca12d8dc76938002c5964080b61ba8dd788b3e7">fca12d8</a></time>
+                                    <time datetime="2026-12-30T01:44:13.000Z">Last updated:
+                                        2026-12-30 01:44:13, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/8c65de118e1a2f6d38e4ce935c29d120985449fa">8c65de1</a></time>
                                 </div>
                             </div>
 
