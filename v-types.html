@@ -2164,6 +2164,8 @@ filtered := files.filter(it#[-4..].to_lower() == '.jpg').map(it.to_upper())
 <p>Each method in a chain receives the element type produced by the preceding
 method. For example, in <code>values.map(it.str()).filter(it != '')</code>, the filter
 receives strings even when <code>values</code> is a generic array.</p>
+<p>Calling <code>.first()</code> or <code>.last()</code> directly on a nonempty array returned by <code>m.keys()</code>,
+<code>m.values()</code>, or <code>list.clone()</code> gives an element of that array's element type.</p>
 <h2 id="fixed-size-arrays">Fixed size arrays <a href="v-types.html#fixed-size-arrays" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>Mapping a fixed size array preserves its length and uses the mapping expression or function
 return type as its element type. Filtering still produces a dynamic array.</p>
@@ -2227,6 +2229,9 @@ This also applies to reference receivers and implicitly referenced arguments whe
 calls a Result-returning function. Handling that Result with <code>!</code> or <code>or</code> does not itself
 require heap storage for a borrowed local. Pointers carried inside an aggregate still retain
 their original storage when the callee saves or returns them.
+A method can also copy a pointer field into a local and increment a scalar through it
+(e.g. <code>mut w := unsafe { c.w }</code> followed by <code>w.n++</code>) without moving the receiver to the heap.
+Returning a pointer into the receiver's fixed array still requires durable storage.
 Calls through local function values remain conservative, including values that shadow
 function names.
 Explicitly destroying owned source elements invalidates views of those elements, as with other
@@ -2464,9 +2469,9 @@ foo['c'] = 99
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-30T04:37:08.000Z">Last updated:
-                                        2026-12-30 04:37:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/05ff134f87b256ae06de431703d04548292da968">05ff134</a></time>
+                                    <time datetime="2026-12-30T10:40:29.000Z">Last updated:
+                                        2026-12-30 10:40:29, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/2a8aff87a3d9064904bf45f0b13f29341ce86e69">2a8aff8</a></time>
                                 </div>
                             </div>
 

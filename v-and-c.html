@@ -1200,8 +1200,11 @@ dump(f)
 a dynamic array's <code>.data</code>. Ordinary V fixed-array parameters still require array values.
 Typed pointers must use the C element representation. For a C <code>int</code> array declared as
 <code>fn C.sum(values [2]int) int</code>, use <code>i32</code> storage such as <code>values := [i32(10), 20]</code> and
-pass <code>&amp;values[0]</code>; V's platform-width <code>int</code> storage is incompatible on 64-bit targets.
-Safe C calls also check explicitly sized numeric pointer types. An <code>&amp;i32</code> cannot be passed
+pass <code>&amp;values[0]</code>; V's platform-width <code>int</code> storage is incompatible on 64-bit targets.</p>
+<p>When a matching <code>fn C.</code> declaration calls a V function exported in the same program,
+pass a V <code>[N]int</code> value directly. The export wrapper keeps the V element width for both
+fixed-array literals and variables. Scalar <code>int</code> parameters still use C <code>int</code>.</p>
+<p>Safe C calls also check explicitly sized numeric pointer types. An <code>&amp;i32</code> cannot be passed
 where <code>&amp;i64</code> is declared: create an <code>i64</code> value and pass its address. The pointed-to values
 must have the same storage width and integer or floating-point representation.
 Platform-sized C ABI spellings, same-width integer signedness and character-pointer
@@ -1790,7 +1793,7 @@ with C interop. Other than those, using them could cause more issues than it sol
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13222"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13256"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1805,9 +1808,9 @@ with C interop. Other than those, using them could cause more issues than it sol
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-30T04:37:08.000Z">Last updated:
-                                        2026-12-30 04:37:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/05ff134f87b256ae06de431703d04548292da968">05ff134</a></time>
+                                    <time datetime="2026-12-30T10:40:29.000Z">Last updated:
+                                        2026-12-30 10:40:29, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/2a8aff87a3d9064904bf45f0b13f29341ce86e69">2a8aff8</a></time>
                                 </div>
                             </div>
 

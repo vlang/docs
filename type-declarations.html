@@ -1875,6 +1875,9 @@ After <code>call()?</code>, the expression has the payload type, so an expressio
 An optional pointer such as <code>?&amp;int</code> prints the reference marker inside the option,
 for example <code>Option(&amp;1)</code>. An absent pointer prints as <code>Option(none)</code>. A present nil pointer
 prints as <code>Option(&amp;nil)</code> without reading the pointed-to value.</p>
+<p>An <code>if</code> guard can produce a value of a different type from the unwrapped payload.
+For example, subtracting two <code>time.Time</code> values in the success branch and returning
+<code>time.second</code> in the fallback branch gives a <code>time.Duration</code>.</p>
 <p>An option array initializer with fields, such as <code>?[]int{len: 2, init: 3}</code>,
 creates a present array. The empty option initializer <code>?[]int{}</code> creates <code>none</code>.</p>
 <div class="language-v">struct User {
@@ -1992,6 +1995,9 @@ possible to return multiple values and still signal an error.</p>
     return v, v * v
 }
 </div>
+<p>An individual return value can also be optional. For example, a module can return
+<code>(?&amp;Item, int)</code> from a lookup. The status code is available even when the item is absent.
+On success, unwrapping the option gives a reference to the original item.</p>
 <h3 id="handling-optionsresults">Handling options/results <a href="type-declarations.html#handling-optionsresults" class="header-anchor" aria-hidden="true">#</a></h3>
 <p>There are four ways of handling an option/result. The first method is to
 propagate the error:</p>
@@ -2084,6 +2090,8 @@ fn main() {
 }
 </div>
 <h2 id="generics">Generics <a href="type-declarations.html#generics" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>An explicit cast to a type parameter converts the operand to the concrete type.
+For example, when <code>T</code> is <code>f32</code>, <code>T(text.f64())</code> converts the method's <code>f64</code> result to <code>f32</code>.</p>
 <p>Generic callback parameters retain their declared return shape while inferring element types.
 For example, <code>maps.flat_map</code> requires a callback returning an array, even when its element type
 is inferred from the callback.</p>
@@ -2108,7 +2116,9 @@ passed to generic functions and methods in other modules.
 Their struct literals also infer omitted type arguments from their field values, just as
 module-qualified literals do.</p>
 <p>Type arguments retain the module where they are declared when used in a generic struct from
-another module, including arguments inside arrays, pointers, and maps.</p>
+another module, including arguments inside arrays, pointers, and maps.
+For example, if a callback in <code>main</code> returns <code>[2]Loop</code>, a generic struct that stores the
+callback keeps the element type <code>main.Loop</code> even if its own module declares a <code>Loop</code>.</p>
 <p>A function can return a concrete generic struct alongside other values, as in
 <code>(Box[int], int)</code> or <code>!(Box[int], int)</code>. The program can leave the function unused
 even if it never constructs a <code>Box[int]</code> elsewhere.</p>
@@ -2170,7 +2180,10 @@ Result returns.
 Inside a generic declaration, its type parameters take precedence over same-named concrete
 types. A concrete single-letter struct can still be passed as a generic type argument.
 Generic struct fields retain their concrete argument types when read or printed, even if a
-module type or imported alias has the same name as the declared type parameter.</p>
+module type or imported alias has the same name as the declared type parameter.
+For a field of type <code>fn () T</code>, calling the field returns the caller's concrete <code>T</code>.
+If <code>T</code> is <code>[]Loop</code>, the array keeps the caller's element type even when the module
+declaring the field has its own <code>Loop</code>.</p>
 <p>Currently generic function definitions must declare their type parameters, but in
 future versions, V will infer generic type parameters from single-letter type names in
 runtime parameter types. This is why the <code>find_by_id(1)</code> calls above can omit <code>[T]</code>,
@@ -2188,6 +2201,9 @@ arguments optional. For <code>fn identity[T](value T) T</code>, assigning <code>
 infers <code>T</code> as <code>int</code> from the argument, then wraps the result in the destination option.
 For a declared optional return such as <code>fn optional[T](value T) ?T</code>, a <code>?f64</code> destination
 provides <code>f64</code> context to untyped numeric literals; typed arguments still determine their own type.</p>
+<p>Each nested generic call infers its own type arguments. For example, if <code>type Id = int</code>
+and <code>item</code> has type <code>Id</code>, then <code>kind(item)</code> infers <code>Id</code> and <code>kind(1)</code> infers <code>int</code>
+for <code>fn kind[T](_ T) string</code>, even inside a generic function specialized for <code>Id</code>.</p>
 <p>Nested generic calls preserve reference return types when passed directly to another generic
 call, including references stored as map values.</p>
 <p>A parameter declared as <code>[]T</code> still requires an array when its type argument is inferred.
@@ -2343,7 +2359,7 @@ explicit V type instead.</li>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5350"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L5356"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -2358,9 +2374,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-30T04:37:08.000Z">Last updated:
-                                        2026-12-30 04:37:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/05ff134f87b256ae06de431703d04548292da968">05ff134</a></time>
+                                    <time datetime="2026-12-30T10:40:29.000Z">Last updated:
+                                        2026-12-30 10:40:29, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/2a8aff87a3d9064904bf45f0b13f29341ce86e69">2a8aff8</a></time>
                                 </div>
                             </div>
 

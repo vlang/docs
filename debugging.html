@@ -1254,6 +1254,13 @@ synthesized JSDoc blocks (off under <code>-prod</code> or <code>-d no_jsdoc</cod
 TypeScript) to run under node with <code>--inspect-brk</code>. Generics, sum types,
 interfaces, methods and C interop are not supported yet; unsupported
 constructs emit <code>undefined</code> with a <code>js:</code>/<code>ts:</code> warning.</p>
+<p>The JS and TS backends declare storage for referenced module globals before calling
+<code>init()</code>. An importing module can read and assign a public global such as <code>counter.count</code>
+through the module name or an import alias. Integer division with these globals
+truncates toward zero for both <code>/</code> and <code>/=</code>.
+Scalar globals can use their zero value or a literal initializer. A <code>rune</code> global
+without an initializer starts at <code>rune(0)</code>. Assigning
+an unsupported interface conversion produces a warning and stores <code>undefined</code>.</p>
 <p>For all supported options check the latest help:
 <code>v help build-js</code> and <code>v help build-ts</code></p>
 
@@ -1262,7 +1269,7 @@ constructs emit <code>undefined</code> with a <code>js:</code>/<code>ts:</code> 
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L12995"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13021"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1277,9 +1284,9 @@ constructs emit <code>undefined</code> with a <code>js:</code>/<code>ts:</code> 
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-30T04:37:08.000Z">Last updated:
-                                        2026-12-30 04:37:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/05ff134f87b256ae06de431703d04548292da968">05ff134</a></time>
+                                    <time datetime="2026-12-30T10:40:29.000Z">Last updated:
+                                        2026-12-30 10:40:29, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/2a8aff87a3d9064904bf45f0b13f29341ce86e69">2a8aff8</a></time>
                                 </div>
                             </div>
 
