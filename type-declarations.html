@@ -2109,6 +2109,9 @@ Their struct literals also infer omitted type arguments from their field values,
 module-qualified literals do.</p>
 <p>Type arguments retain the module where they are declared when used in a generic struct from
 another module, including arguments inside arrays, pointers, and maps.</p>
+<p>A function can return a concrete generic struct alongside other values, as in
+<code>(Box[int], int)</code> or <code>!(Box[int], int)</code>. The program can leave the function unused
+even if it never constructs a <code>Box[int]</code> elsewhere.</p>
 <p>Methods called on a generic factory result retain their dependencies in the compiled program.</p>
 <p>The type of a field accessed directly on a generic function's result is determined by the
 concrete type arguments, including when they are inferred. For example, if <code>wrap(3)</code>
@@ -2355,9 +2358,9 @@ explicit V type instead.</li>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-30T01:44:13.000Z">Last updated:
-                                        2026-12-30 01:44:13, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/8c65de118e1a2f6d38e4ce935c29d120985449fa">8c65de1</a></time>
+                                    <time datetime="2026-12-30T03:23:05.000Z">Last updated:
+                                        2026-12-30 03:23:05, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/a344f0be1be64b1476344d035495aed2f597859e">a344f0b</a></time>
                                 </div>
                             </div>
 
