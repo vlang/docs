@@ -1489,6 +1489,10 @@ If a rebuild fails, check the preceding diagnostics, fix the source and save aga
 For <code>[live] incompatible program layout or imports, restart required</code>, stop the program,
 <strong>rerun the build command</strong> and launch the new executable. Check for changes in other
 watched files too. Launching the old executable again preserves its old layout.</p>
+<p>The watcher reports <code>[live] compiler ready</code> only after it confirms that the resident
+compiler parsed the same source snapshot as the executable. If you see
+<code>[live] compiler sources differ from executable</code>, check for files added or edited
+since the build. Rebuild and restart to restore incremental compilation.</p>
 <p>To include the ARM64 backend in an optimized compiler, run
 <code>./v -prod -cc clang -compile-backend arm64 -o vprod cmd/v</code> from the V source tree.
 Use that same <code>vprod</code> executable to build the game with <code>-b arm64 -live</code>.</p>
@@ -1720,9 +1724,9 @@ it. A relative file name is relative to the directory that V runs in. <code>@DIR
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2026-12-31T08:34:35.000Z">Last updated:
-                                        2026-12-31 08:34:35, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/6da2779f3cf618e22053bd739f8790830765078a">6da2779</a></time>
+                                    <time datetime="2027-01-01T02:09:08.000Z">Last updated:
+                                        2027-01-01 02:09:08, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/4063ec1b9b34dc4c809c0cca956b763a65dd6550">4063ec1</a></time>
                                 </div>
                             </div>
 
