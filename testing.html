@@ -612,6 +612,9 @@
                         <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#database-migrations"> Database migrations</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -1222,13 +1225,19 @@ be computed is kept. With nothing changed, nothing runs.</p>
 v test --cache=/tmp/vtests dir/
 v test --cache-refresh dir/   # discard matching entries and run again
 </code></pre>
-<p>The key includes the compiler path and version, flags, test source, imported V
-sources and the V file names in their directories. Any missing input or invalid
-record causes the test to run again. A successful run saves a verdict only if
-the inputs still match and the test ran successfully. The runner bypasses
+<p>The key includes the compiler path and version, flags, seed, test source,
+imported V sources and the V file names in their directories. Any missing input
+or invalid record causes the test to run again. A successful run saves a verdict
+only if the inputs still match and the test ran successfully. The runner bypasses
 the verdict cache when resuming a session with <code>VTEST_RESUME_DIR</code> or listing
 units with <code>VTEST_LIST_UNITS</code>. For tests that read other files or external services,
 use <code>--cache-refresh</code> or change <code>VTEST_CACHE_SALT</code> when those inputs change.</p>
+<p>To pin or draw the seed for seeded/randomized tests, pass <code>-seed</code>:</p>
+<pre><code class="language-sh">v test -seed 42 dir/      # fixed seed
+v test -seed random dir/  # draw one seed for the session (0 does the same)
+</code></pre>
+<p><code>VTEST_SEED</code> sets the seed when <code>-seed</code> is absent; a failure prints the seed
+needed to repeat it.</p>
 <p>You can put additional test data, including .v source files in a folder, named
 <code>testdata</code>, right next to your _test.v files. V's test framework will <em>ignore</em>
 such folders, while scanning for tests to run. This is useful, if you want to
@@ -1286,9 +1295,9 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2027-01-01T02:09:08.000Z">Last updated:
-                                        2027-01-01 02:09:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4063ec1b9b34dc4c809c0cca956b763a65dd6550">4063ec1</a></time>
+                                    <time datetime="2027-01-01T22:34:07.000Z">Last updated:
+                                        2027-01-01 22:34:07, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/372dd1ecf73dabd833325e75a8ebc894fcad3ed2">372dd1e</a></time>
                                 </div>
                             </div>
 

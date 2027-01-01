@@ -612,6 +612,9 @@
                         <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#database-migrations"> Database migrations</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -1201,6 +1204,24 @@ non-option field (its NULL value is silently dropped) or when a column type does
 not match the V field type. <code>v orm check --sqlite mydb.sqlite -check app.v</code>
 dumps the schema and runs the compiler in one step. Keep the snapshot in the
 repository and refresh it when migrations change.</p>
+<h2 id="database-migrations">Database migrations <a href="orm.html#database-migrations" class="header-anchor" aria-hidden="true">#</a></h2>
+<p><code>orm.migration</code> applies versioned schema changes against any driver that
+provides <code>execute(query string) ![]orm.Row</code>, recording applied versions in a
+<code>schema_migrations</code> table. Application migrations live in <code>db/migrations</code> and
+export a generic <code>migration_&lt;version&gt;_&lt;name&gt;[T]()</code> function, so one file works
+with any database type <code>T</code>.</p>
+<pre><code class="language-sh">v orm migrate create create_users
+v orm migrate up
+v orm migrate status
+v orm migrate down 1
+</code></pre>
+<p><code>create</code> writes a timestamped skeleton and refreshes the generated
+<code>db/migrations/registry.v</code> list (<code>migrations.all[T]()</code>). <code>up</code>, <code>down</code> and
+<code>status</code> delegate to a project <code>db/migrate.vsh</code> entry point that connects to
+the database and calls <code>orm.migration</code>, so the CLI never guesses a connection
+URL. See the
+<a href="https://github.com/vlang/v/tree/master/vlib/orm/migration">orm.migration README</a>
+for the file and hook templates.</p>
 <h2 id="troubleshooting-compilation-problems-with-sqlite">Troubleshooting compilation problems with SQLite <a href="orm.html#troubleshooting-compilation-problems-with-sqlite" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>On <strong>any platform</strong> (Windows, Linux, macOS), you can run:</p>
 <p><code>v vlib/db/sqlite/install_thirdparty_sqlite.vsh</code></p>
@@ -1256,7 +1277,7 @@ in addition to your own code.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8432"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L8442"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1271,9 +1292,9 @@ in addition to your own code.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2027-01-01T02:09:08.000Z">Last updated:
-                                        2027-01-01 02:09:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4063ec1b9b34dc4c809c0cca956b763a65dd6550">4063ec1</a></time>
+                                    <time datetime="2027-01-01T22:34:07.000Z">Last updated:
+                                        2027-01-01 22:34:07, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/372dd1ecf73dabd833325e75a8ebc894fcad3ed2">372dd1e</a></time>
                                 </div>
                             </div>
 
@@ -1304,6 +1325,9 @@ in addition to your own code.</p>
                                 <ul>
                                     <li class="active">
                                         <a href="#checking-orm-code-against-a-database-schema">Checking ORM code against a database schema</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#database-migrations">Database migrations</a>
                                     </li>
                                     <li class="active">
                                         <a href="#troubleshooting-compilation-problems-with-sqlite">Troubleshooting compilation problems with SQLite</a>

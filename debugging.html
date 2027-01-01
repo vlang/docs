@@ -612,6 +612,9 @@
                         <a class="nav-entry-link" href="orm.html#checking-orm-code-against-a-database-schema"> Checking ORM code against a database schema</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="orm.html#database-migrations"> Database migrations</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="orm.html#troubleshooting-compilation-problems-with-sqlite"> Troubleshooting compilation problems with SQLite</a>
                     </div>
                     <div class="nav-entry">
@@ -1105,7 +1108,8 @@ without further compilation, you can also use the <code>-o</code> flag (e.g. <co
 This will make V produce the <code>file.c</code> then stop.</p>
 <p>If you want to see the generated C source code for <em>just</em> a single C function,
 for example <code>main</code>, you can use: <code>-printfn main -o file.c</code>.</p>
-<p>To debug the V executable itself you need to compile from src with <code>./v -g -o v cmd/v</code>.</p>
+<p>To debug the V executable itself you need to compile from src with
+<code>./v -g -keepc -o ./vnew cmd/v</code> (never overwrite <code>./v</code>).</p>
 <p>You can debug tests with for example <code>v -g -keepc prog_test.v</code>. The <code>-keepc</code> flag is needed,
 so that the executable is not deleted, after it was created and ran.</p>
 <p>To see a detailed list of all flags that V supports,
@@ -1269,7 +1273,7 @@ an unsupported interface conversion produces a warning and stores <code>undefine
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13061"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L13094"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1284,9 +1288,9 @@ an unsupported interface conversion produces a warning and stores <code>undefine
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2027-01-01T02:09:08.000Z">Last updated:
-                                        2027-01-01 02:09:08, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/4063ec1b9b34dc4c809c0cca956b763a65dd6550">4063ec1</a></time>
+                                    <time datetime="2027-01-01T22:34:07.000Z">Last updated:
+                                        2027-01-01 22:34:07, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/372dd1ecf73dabd833325e75a8ebc894fcad3ed2">372dd1e</a></time>
                                 </div>
                             </div>
 
