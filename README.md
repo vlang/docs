@@ -33,6 +33,13 @@ of [docs.md](https://github.com/vlang/v/edit/master/doc/docs.md),
 then it will regenerate the documentation from it, and save it in the `output`
 directory.
 
+To build it from a local copy of `docs.md` instead, pass its path, the V commit it belongs to,
+and the time of that commit in seconds since the Unix epoch. The same arguments always produce
+the same files:
+```shell
+v run . ~/v/doc/docs.md "$(git -C ~/v rev-parse HEAD)" "$(git -C ~/v log -1 --format=%ct)"
+```
+
 
 ## Testing the output
 

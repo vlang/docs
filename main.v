@@ -12,19 +12,36 @@ const template_path = 'templates'
 const should_be_skipped = ['Table of Contents']
 
 fn main() {
+	mut full_text := ''
+	mut latest_v_commit_hash := ''
+	mut update_time := time.now()
+	match os.args.len {
+		1 {
+			full_text = http.get(v_doc_path)!.body
+			commit_res := os.execute_or_exit('git ls-remote -h https://github.com/vlang/v.git refs/heads/master')
+			latest_v_commit_hash = commit_res.output.all_before('\t')
+		}
+		4 {
+			// Generate the same pages for the same commit, whenever this runs.
+			full_text = os.read_file(os.args[1])!
+			latest_v_commit_hash = os.args[2]
+			update_time = time.unix(os.args[3].i64())
+		}
+		else {
+			eprintln('usage: docs_generator [<docs.md> <commit> <commit-unix-time>]')
+			exit(1)
+		}
+	}
 	os.chdir(os.dir(@FILE))!
 	clean_output_directory()!
 	create_output_directory()!
-
-	response := http.get(v_doc_path)!
-	commit_res := os.execute_or_exit('git ls-remote -h https://github.com/vlang/v.git refs/heads/master')
-	latest_v_commit_hash := commit_res.output.all_before('\t')
 
 	// Removed need for sass, using css variables
 	// update_sass()
 
 	mut ctx := Context{
-		full_text: response.body
+		update_time: update_time
+		full_text:   full_text
 	}
 	ctx.generate_pages(latest_v_commit_hash)!
 	copy_assets_to_output()!
@@ -33,6 +50,7 @@ fn main() {
 }
 
 struct Context {
+	update_time time.Time
 mut:
 	full_text        string
 	pages            map[string]string
@@ -110,7 +128,7 @@ fn (mut ctx Context) generate_page_from_template(topics []Topic, main_topic Topi
 	markdown_subtopics := split_source_by_topics(markdown_content, 2)
 	subtopics := extract_topics_from_markdown_parts(markdown_subtopics, true)
 	title := main_topic.title
-	update_time := time.now()
+	update_time := ctx.update_time
 	update_commit_full := vcommit.clone()
 	update_commit_short := vcommit#[..7]
 	mut transformer := HTMLTransformer{
