@@ -370,6 +370,9 @@
                         <a class="nav-entry-link" href="structs.html#static-type-methods"> Static type methods</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="structs.html#type-constants"> Type constants</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="structs.html#noinit-structs"> [noinit] structs</a>
                     </div>
                     <div class="nav-entry">
@@ -1394,6 +1397,57 @@ like other function values.</p>
 Note, that these are not constructors, but simple functions. V doesn't have constructors or
 classes.</p>
 </blockquote>
+<h2 id="type-constants">Type constants <a href="structs.html#type-constants" class="header-anchor" aria-hidden="true">#</a></h2>
+<p>A constant can belong to a type, like a static type method does. Declare it at the module level
+as <code>const [Type name].[constant name]</code>, and read it through the type:</p>
+<div class="language-v">struct User {
+    age int
+}
+
+pub const User.max_age = 150
+const User.retired_age = User.max_age - 85
+
+fn (u User) is_valid() bool {
+    return u.age &lt;= User.max_age
+}
+
+println(User.max_age) // 150
+println(User.retired_age) // 65
+println(User{ age: 200 }.is_valid()) // false
+</div>
+<p>It is an ordinary <a href="constants.html">constant</a> in every other way: it is private to its module unless
+it is declared with <code>pub</code>, it can be used as the length of a fixed array, and it is not part of
+the values of the type. Another module reads it as <code>module_name.User.max_age</code>. An alias of the
+type has the constants of the type too.</p>
+<p>Any type declared in the module can have constants: structs, enums, sum types, interfaces, and
+aliases. Types of other modules can not.</p>
+<p>In a generic function, <code>T.name</code> is the constant of the concrete type. Each type can have its own
+value, and a type without that constant is a compile-time error:</p>
+<div class="language-v">struct Small {}
+
+struct Big {}
+
+const Small.capacity = 4
+const Big.capacity = 1024
+
+fn capacity_of[T]() int {
+    return T.capacity
+}
+
+println(capacity_of[Small]()) // 4
+println(capacity_of[Big]()) // 1024
+</div>
+<div class="language-v">struct User {}
+
+fn User.new() User {
+    return User{}
+}
+
+const User.new = 1 // error: `User.new` is already a static method
+</div>
+<p>The name of a type constant can not be the name of a method, a static type method, or an enum
+value of the same type. The names of the compile-time metadata of types, such as <code>name</code>, <code>idx</code>,
+and <code>typ</code>, are reserved.</p>
 <h2 id="noinit-structs"><code>[noinit]</code> structs <a href="structs.html#noinit-structs" class="header-anchor" aria-hidden="true">#</a></h2>
 <p>V supports <code>[noinit]</code> structs, which are structs that cannot be initialised outside the module
 they are defined in. They are either meant to be used internally or they can be used externally
@@ -1538,7 +1592,7 @@ targeted.</p>
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L3824"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L3825"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1553,9 +1607,9 @@ targeted.</p>
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2027-01-02T00:52:23.000Z">Last updated:
-                                        2027-01-02 00:52:23, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/18f914136362dc073e62345ce5e8ed6bd474df77">18f9141</a></time>
+                                    <time datetime="2027-01-02T03:02:13.000Z">Last updated:
+                                        2027-01-02 03:02:13, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/41bba1a59c976f648ab189c515eb798a6f5268c7">41bba1a</a></time>
                                 </div>
                             </div>
 
@@ -1610,6 +1664,9 @@ targeted.</p>
                                     </li>
                                     <li class="active">
                                         <a href="#static-type-methods">Static type methods</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#type-constants">Type constants</a>
                                     </li>
                                     <li class="active">
                                         <a href="#noinit-structs">[noinit] structs</a>

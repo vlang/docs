@@ -370,6 +370,9 @@
                         <a class="nav-entry-link" href="structs.html#static-type-methods"> Static type methods</a>
                     </div>
                     <div class="nav-entry">
+                        <a class="nav-entry-link" href="structs.html#type-constants"> Type constants</a>
+                    </div>
+                    <div class="nav-entry">
                         <a class="nav-entry-link" href="structs.html#noinit-structs"> [noinit] structs</a>
                     </div>
                     <div class="nav-entry">
@@ -1226,7 +1229,8 @@ v test --cache=/tmp/vtests dir/
 v test --cache-refresh dir/   # discard matching entries and run again
 </code></pre>
 <p>The key includes the compiler path and version, flags, seed, test source,
-imported V sources and the V file names in their directories. Any missing input
+imported V sources, the V file names in their directories, and the timeout,
+batching and module cache settings of the run. Any missing input
 or invalid record causes the test to run again. A successful run saves a verdict
 only if the inputs still match and the test ran successfully. The runner bypasses
 the verdict cache when resuming a session with <code>VTEST_RESUME_DIR</code> or listing
@@ -1280,7 +1284,7 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                             <div class="edit-info">
                                 <div class="edit-link">
                                     <a class="link edit-link-button"
-                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7731"
+                                        href="https://github.com/vlang/v/edit/master/doc/docs.md#L7798"
                                         target="_blank" rel="noreferrer">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                             class="edit-link-icon">
@@ -1295,9 +1299,9 @@ Replace the generated <code>assert true</code> with a meaningful assertion befor
                                     </a>
                                 </div>
                                 <div class="last-updated">
-                                    <time datetime="2027-01-01T22:34:07.000Z">Last updated:
-                                        2027-01-01 22:34:07, V Commit: <a
-                                            href="https://github.com/vlang/v/commit/372dd1ecf73dabd833325e75a8ebc894fcad3ed2">372dd1e</a></time>
+                                    <time datetime="2027-01-02T03:02:13.000Z">Last updated:
+                                        2027-01-02 03:02:13, V Commit: <a
+                                            href="https://github.com/vlang/v/commit/41bba1a59c976f648ab189c515eb798a6f5268c7">41bba1a</a></time>
                                 </div>
                             </div>
 
