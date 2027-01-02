@@ -5,12 +5,18 @@ html {
   --code-background-color: #edf2f7;
   --code-signature-border-color: #a0aec0;
   --code-keyword-text-color: #2b6cb0;
-  --code-builtin-text-color: #219321;
-  --code-function-text-color: #288341;
-  --code-comment-text-color: #93a1a1;
+  --code-builtin-text-color: #1b7a1b;
+  --code-function-text-color: #237539;
+  --code-comment-text-color: #5f6f6f;
   --code-punctuation-text-color: #696969;
   --code-symbol-text-color: #702459;
   --code-operator-text-color: #864f29;
+  --code-attribute-text-color: #7a6809;
+  --code-selection-background-color: #bee3f8;
+  --code-cursor-color: #000;
+  --code-matching-bracket-background-color: #93d9d9;
+  --code-matching-bracket-text-color: #000;
+  --code-nonmatching-bracket-text-color: #a22;
 }
 
 html[data-theme=dark] {
@@ -22,8 +28,20 @@ html[data-theme=dark] {
   --code-function-text-color: #4fd1c5;
   --code-comment-text-color: #a0aec0;
   --code-punctuation-text-color: #a0aec0;
-  --code-symbol-text-color: #ed64a6;
-  --code-operator-text-color: #a67f59;
+  --code-symbol-text-color: #f07fb5;
+  --code-operator-text-color: #c9a27c;
+  --code-attribute-text-color: #bbb529;
+  --code-selection-background-color: #20407f;
+  --code-cursor-color: #bbb;
+  --code-matching-bracket-background-color: #336146;
+  --code-matching-bracket-text-color: #ced9d3;
+  --code-nonmatching-bracket-text-color: #fc8181;
+}
+
+.v-code-example {
+  margin: 0.85rem 0 1.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
 }
 
 .v-code-example-header {
@@ -48,7 +66,7 @@ html[data-theme=dark] {
 }
 
 .v-code-btn:hover {
-  border-color: var(--divider-color);
+  border-color: var(--code-signature-border-color);
 }
 
 .v-code-btn-copy {
@@ -62,7 +80,7 @@ html[data-theme=dark] {
 
 .v-code-btn-run:hover {
   background-color: rgba(169,169,169,0.3);
-  color: var(--theme-color);
+  color: var(--link-color);
 }
 
 .v-code-btn-run svg {
@@ -96,22 +114,23 @@ html[data-theme=dark] {
   }
 
   .CodeMirror-line.cgen-highlight {
-    background: #20407f;
+    background: var(--code-selection-background-color);
   }
 
-  span.CodeMirror-matchingbracket {
-    background-color: #336146;
-    color: #ced9d3;
+  /* The doubled class is needed to override the colors in codemirror.css. */
+  &.CodeMirror span.CodeMirror-matchingbracket {
+    background-color: var(--code-matching-bracket-background-color);
+    color: var(--code-matching-bracket-text-color);
     padding: 1px 0;
   }
 
-  .CodeMirrorspan.CodeMirror-nonmatchingbracket {
-    color: #a22;
+  &.CodeMirror span.CodeMirror-nonmatchingbracket {
+    color: var(--code-nonmatching-bracket-text-color);
   }
 
   .CodeMirror-gutters {
-    background-color: #1e1f22;
-    border-right: 1px solid #323438;
+    background-color: var(--code-background-color);
+    border-right: 1px solid var(--code-signature-border-color);
   }
 
   .CodeMirror-linenumbers {
@@ -119,21 +138,18 @@ html[data-theme=dark] {
   }
 
   .CodeMirror-linenumber {
-    color: #4f5157;
+    color: var(--code-comment-text-color);
   }
 
   .CodeMirror-cursor {
-    border-left: 1px solid #bbbbbb;
+    border-left: 1px solid var(--code-cursor-color);
     border-right: none;
     width: 0;
   }
 
-  .CodeMirror-selected {
-    background: #20407f;
-  }
-
-  .CodeMirror-focused .CodeMirror-selected {
-    background: #20407f;
+  .CodeMirror-selected,
+  &.CodeMirror-focused .CodeMirror-selected {
+    background: var(--code-selection-background-color);
   }
 
   .CodeMirror-crosshair {
@@ -143,13 +159,13 @@ html[data-theme=dark] {
   .CodeMirror-line::selection,
   .CodeMirror-line > span::selection,
   .CodeMirror-line > span > span::selection {
-    background: #d7d4f0;
+    background: var(--code-selection-background-color);
   }
 
   .CodeMirror-line::-moz-selection,
   .CodeMirror-line > span::-moz-selection,
   .CodeMirror-line > span > span::-moz-selection {
-    background: #d7d4f0;
+    background: var(--code-selection-background-color);
   }
   .cm-keyword, .cm-valid-escape {
     font-weight: bold;
@@ -202,6 +218,10 @@ html[data-theme=dark] {
 
   .cm-string-2 {
     color: var(--code-builtin-text-color); 
+  }
+
+  .cm-attribute, .cm-hash-directive {
+    color: var(--code-attribute-text-color);
   }
 
   .cm-hr {
